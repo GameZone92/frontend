@@ -1,0 +1,156 @@
+/*
+ * Skin: shuffle.
+ * The look of the Shuffle Originals games, painted with the platform design
+ * system (the `:root` tokens in src/index.css). Art for the Limbo box and the
+ * Wheel pin comes from ./shuffle.assets.tsx.
+ *
+ * What it reproduces (from the live games):
+ *  - the stage is the frame panel's own colour: no scene, spotlight or vignette;
+ *  - every piece is flat: no gradients, gloss, highlights, shadows or extrusion;
+ *  - tiles (mines, keno, tower) are flat rounded squares one step lighter than
+ *    the stage; the accent is the brand violet;
+ *  - limbo shows its number in a flat dark box, crash a plain curve with a dot,
+ *    the wheel a flat two-tone ring with a pin, cards are white with violet
+ *    stacked edges and serif ranks, the coin is a flat blue disc;
+ *  - plinko: big white pegs, buckets from deep red (edges) to pale yellow (centre).
+ *
+ * The outer panels (frame, controls column, footer, history, dialogs) are not
+ * touched: the look lives under `.g-stage`. Only the values the games read from
+ * JavaScript at the frame root (structure switches, canvas colours) sit on the
+ * skin root, and none of those style a panel.
+ * Activate with <html data-g-skin="shuffle"> (or ?skin=shuffle in dev).
+ */
+
+/* ---------------------------------------------------------------------------
+ * Read from JS at the frame root (art structure, canvas colours). Game pieces only.
+ * ------------------------------------------------------------------------- */
+[data-g-skin='shuffle'] {
+  --g-finish: flat; /* SVG / canvas art: solid fills */
+  --g-die-mode: flat;
+  --g-coin-slices: none;
+  --g-depth-scale: 0; /* coins and cards: no thickness, no hop */
+  --g-parallax: 0;
+
+  /* plinko (canvas): big white pegs, buckets deep red -> red -> orange -> pale yellow */
+  --g-plinko-board: transparent;
+  --g-plinko-board-bottom: transparent;
+  --g-plinko-rim: transparent;
+  --g-plinko-rail: transparent;
+  --g-plinko-rail-dark: transparent;
+  --g-plinko-slab: transparent;
+  --g-plinko-peg: var(--foreground);
+  --g-plinko-slot-low: color-mix(in oklab, var(--gold) 55%, var(--paper));
+  --g-plinko-slot-low-text: var(--ink);
+  --g-plinko-slot-mid: color-mix(in oklab, var(--gold) 55%, var(--destructive));
+  --g-plinko-slot-mid-text: var(--ink);
+  --g-plinko-slot-high: var(--destructive);
+  --g-plinko-slot-high-text: var(--ink);
+  --g-plinko-slot-mega: var(--art-red);
+  --g-plinko-slot-mega-text: var(--foreground);
+  --g-plinko-slot-pulse: var(--foreground);
+  --g-plinko-ball: var(--primary);
+  --g-plinko-ball-trail: var(--primary);
+  --g-plinko-outline-w: 0;
+  --g-plinko-recess: 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * The board: every visual dial and colour, scoped to the stage.
+ * ------------------------------------------------------------------------- */
+[data-g-skin='shuffle'] .g-stage {
+  /* stage = the frame panel; tiles one step lighter; insets one step darker */
+  --g-stage: var(--g-surface);
+  --g-surface-3: var(--secondary);
+  --g-accent: var(--primary);
+  --g-glass-bg: var(--secondary);
+  --g-glass-border: transparent;
+  --g-glass-blur: none;
+
+  /* flat: no extrusion, gloss, highlights, shadows, tilt or scene */
+  --g-edge-scale: 0;
+  --g-shadow: 0;
+  --g-gloss: 0;
+  --g-light: 0;
+  --g-glow: 0.2;
+  --g-tilt: 0;
+  --g-hover-lift: -1px;
+  --g-tile-hi: 0%;
+  --g-tile-lo: 0%;
+  --g-sunk-dim: 0.3;
+  --g-radius-scale: 0.67; /* 12px tiles become 8px */
+  --g-extrude-shadow: none;
+  --g-bd-opacity: 0;
+  --g-bd-grid: 0;
+  --g-deco-display: none;
+
+  /* shared pieces */
+  --g-chip-stripe: var(--foreground);
+  --g-die: var(--foreground);
+  --g-pip-hi: var(--ink);
+  --g-pip-lo: var(--ink);
+  --g-bomb: var(--background);
+  --g-bomb-cap: var(--accent);
+  --g-bomb-fuse: var(--muted-foreground);
+
+  /* cards: white, black ink, violet stacked edge and back (the serif rank font is the default) */
+  --g-card-paper: var(--foreground);
+  --g-card-ink: var(--ink);
+  --g-card-red: var(--destructive);
+  --g-card-edge: var(--primary);
+  --g-card-back-shade: var(--primary-hover);
+
+  /* boards sit straight on the stage: no trays */
+  --g-keno-tray-bg: transparent;
+  --g-mines-tray-bg: transparent;
+  --g-tower-tray-bg: transparent;
+  --g-mines-glow: transparent;
+
+  /* dice / limbo: violet handle */
+  --g-dice-handle: var(--primary);
+  --g-dice-handle-grip: color-mix(in oklab, var(--foreground) 60%, transparent);
+  --g-limbo-handle: var(--primary);
+  --g-limbo-handle-grip: color-mix(in oklab, var(--foreground) 60%, transparent);
+
+  /* crash: orange -> red -> violet curve, no glow trails */
+  --g-crash-curve-idle: var(--muted-foreground);
+  --g-crash-curve-low: color-mix(in oklab, var(--gold) 45%, var(--destructive));
+  --g-crash-curve-mid: color-mix(in oklab, var(--destructive) 60%, var(--primary));
+  --g-crash-curve-high: var(--primary);
+  --g-crash-curve-crashed: var(--destructive);
+
+  /* wheel: flat grey track, empty centre, tiers grey / light grey / violet / red / green */
+  --g-wheel-interior-a: var(--g-surface);
+  --g-wheel-interior-b: var(--g-surface);
+  --g-wheel-well: var(--g-surface);
+  --g-wheel-under: var(--secondary);
+  --g-wheel-rim-a: var(--secondary);
+  --g-wheel-rim-b: var(--secondary);
+  --g-wheel-rim-c: var(--secondary);
+  --g-wheel-rim-d: var(--secondary);
+  --g-wheel-side-a: var(--secondary);
+  --g-wheel-side-b: var(--secondary);
+  --g-wheel-brass: var(--secondary); /* rim lights blend into the track */
+  --g-wheel-slice-zero-a: var(--accent);
+  --g-wheel-slice-zero-b: color-mix(in oklab, var(--accent) 85%, var(--background));
+  --g-wheel-slice-low-a: var(--muted-foreground);
+  --g-wheel-slice-low-b: color-mix(in oklab, var(--muted-foreground) 85%, var(--background));
+  --g-wheel-slice-mid-a: var(--primary);
+  --g-wheel-slice-mid-b: var(--primary-hover);
+  --g-wheel-slice-deep-mid: var(--primary-hover);
+  --g-wheel-slice-high-a: var(--destructive);
+  --g-wheel-slice-high-b: color-mix(in oklab, var(--destructive) 85%, var(--background));
+  --g-wheel-slice-mega-a: var(--success);
+  --g-wheel-slice-mega-b: color-mix(in oklab, var(--success) 85%, var(--background));
+
+  /* scratch */
+  --g-scratch-pill: var(--background);
+  --g-scratch-symbol-filter: none;
+}
+
+/* Coin Flip: a flat blue coin. */
+[data-g-skin='shuffle'] [data-game='coinflip'] .g-stage {
+  --g-gold: var(--info);
+  --g-gold-fg: var(--background);
+  --g-coinflip-ink: color-mix(in oklab, var(--info) 55%, var(--background));
+  --g-coinflip-emblem: color-mix(in oklab, var(--info) 55%, var(--background));
+}

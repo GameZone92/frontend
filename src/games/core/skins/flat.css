@@ -1,0 +1,55 @@
+/*
+ * Skin: flat (minimal 2D).
+ * No extrusion, gloss, shadows, perspective or scene backdrop; flat fills and
+ * hairline outlines only. This is also the DEFAULT look (the same values are the
+ * defaults in core/styles/depth.css); the explicit skin is for forcing the flat
+ * look inside a page or game that uses another skin, e.g.
+ * <div data-g-skin="flat"> inside <html data-g-skin="depth"> (provably-fair previews).
+ *
+ * A skin is nothing but variable values: see ./_template.css for the full list
+ * and ./SKINNING.md for the guide. Selectors are scoped by the attribute, so
+ * this file is inert until a skin is chosen.
+ */
+[data-g-skin='flat'] {
+  /* dials */
+  --g-edge-scale: 0;
+  --g-depth-scale: 0;
+  --g-shadow: 0;
+  --g-gloss: 0;
+  --g-light: 0;
+  --g-glow: 0.4;
+  --g-tilt: 0;
+  --g-perspective: none;
+  --g-hover-lift: 0px;
+  --g-radius-scale: 0.85;
+
+  /* tiles: one solid colour, hairline outline, revealed tiles dim */
+  --g-tile-hi: 0%;
+  --g-tile-lo: 0%;
+  --g-tile-edge-mix: 70%;
+  --g-sunk-dim: 0.35;
+  --g-outline-w: 1px;
+  --g-outline-w-sm: 0px;
+  --g-outline-c: color-mix(in oklab, var(--g-fg) 16%, transparent);
+
+  /* text & scene */
+  --g-extrude-shadow: none;
+  --g-bd-opacity: 0;
+  --g-bd-grid: 0;
+
+  /* panels */
+  --g-plate-shadow: none;
+  --g-glass-bg: var(--g-surface-2);
+  --g-glass-border: var(--g-border);
+  --g-glass-blur: none;
+  --g-modal-shadow: 0 8px 32px oklch(0 0 0 / 0.35);
+  --g-scrim-blur: none;
+
+  /* structure switches for the bits CSS cannot express */
+  --g-die-mode: flat;
+  --g-coin-slices: none;
+  --g-parallax: 0;
+  --g-flip-mode: fade;
+  --g-finish: flat;
+  --g-deco-display: none;
+}

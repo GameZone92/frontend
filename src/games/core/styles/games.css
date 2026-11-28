@@ -1,0 +1,243 @@
+/*
+ * Games design tokens (Shuffle Originals look).
+ *
+ * Every component in src/games reads colours, fonts and radii from these
+ * `--g-*` variables only. Each one falls back to the host app's token (when the
+ * host defines it) and then to a hard default, so the games render correctly in
+ * any project. Override per game on the frame root via the game's `theme.ts`.
+ */
+:where(:root) {
+  --g-bg: var(--background, oklch(0.145 0 0));
+  /* Stage and inputs sit between / below the page background, so they follow the host surface colours (light or dark). */
+  --g-stage: color-mix(in oklab, var(--g-bg) 70%, var(--g-surface));
+  --g-surface: var(--card, oklch(0.19 0 0));
+  --g-surface-2: var(--secondary, oklch(0.235 0 0));
+  --g-surface-3: var(--accent, oklch(0.29 0 0));
+  --g-input: oklch(0.294 0.006 214);
+  --g-border: var(--border, oklch(0.29 0 0));
+  --g-fg: var(--foreground, oklch(0.985 0 0));
+  --g-muted: var(--muted-foreground, oklch(0.67 0 0));
+
+  --g-primary: var(--primary, oklch(0.66 0.2 42));
+  --g-primary-hover: var(--primary-hover, oklch(0.48 0.28 293));
+  --g-primary-fg: oklch(0.985 0 0);
+  --g-violet: var(--violet-light, oklch(0.78 0.17 295));
+  --g-success: var(--success, oklch(0.83 0.18 151));
+  --g-success-fg: oklch(0.145 0 0);
+  --g-gold: var(--gold, oklch(0.84 0.16 86));
+  --g-gold-fg: oklch(0.145 0 0);
+  --g-danger: var(--destructive, oklch(0.65 0.23 26));
+  --g-info: var(--info, oklch(0.73 0.16 237));
+  --g-pink: oklch(0.7 0.2 350);
+
+  
+  /* Safety default for anything rendered outside a .g-root (see .g-root below). */
+  --g-accent: var(--g-primary);
+  /* Accent of the controls column (slider fills, chip hover / active, action picks). Unlike
+     --g-accent it does not change per game, so every game's controls share the platform primary. */
+  --g-control-accent: var(--g-primary);
+
+  --g-radius: 8px;
+  --g-radius-lg: 12px;
+  --g-font-heading: var(--font-heading, 'avertastd', 'Nunito Sans', system-ui, sans-serif);
+  --g-font-body: var(--font-body, 'avertastd', 'Nunito Sans', system-ui, sans-serif);
+
+  /*
+   * Type scale. Each size follows the host's global scale when it defines one
+   * (Tailwind's --text-* theme variables) and otherwise falls back to a fixed
+   * value, so the games keep their proportions in any project. Use the Tailwind
+   * form  text-(length:--g-text-xs)  inside games; never the bare text-xs class.
+   */
+  --g-text-2xs: var(--text-2xs, 0.75rem);
+  --g-text-xs: var(--text-xs, 0.875rem);
+  --g-text-sm: var(--text-sm, 1rem);
+  --g-text-base: var(--text-base, 1.125rem);
+  --g-text-lg: var(--text-lg, 1.125rem);
+  --g-text-xl: var(--text-xl, 1.25rem);
+  --g-text-2xl: var(--text-2xl, 1.5rem);
+  --g-text-3xl: var(--text-3xl, 1.875rem);
+  --g-text-4xl: var(--text-4xl, 2.25rem);
+  --g-text-5xl: var(--text-5xl, 3rem);
+  --g-text-6xl: var(--text-6xl, 3.75rem);
+  --g-text-7xl: var(--text-7xl, 4.5rem);
+  --g-text-8xl: var(--text-8xl, 6rem);
+  --g-text-9xl: var(--text-9xl, 8rem);
+  /* matching line heights (follow the host's --text-*--line-height when present) */
+  --g-lh-xs: var(--text-xs--line-height, 1.3333);
+  --g-lh-sm: var(--text-sm--line-height, 1.4286);
+  --g-lh-base: var(--text-base--line-height, 1.5);
+  --g-lh-lg: var(--text-lg--line-height, 1.5556);
+  --g-lh-xl: var(--text-xl--line-height, 1.4);
+  --g-lh-2xl: var(--text-2xl--line-height, 1.3333);
+  --g-lh-3xl: var(--text-3xl--line-height, 1.2);
+  --g-lh-4xl: var(--text-4xl--line-height, 1.1111);
+  --g-lh-5xl: var(--text-5xl--line-height, 1);
+  --g-lh-6xl: var(--text-6xl--line-height, 1);
+  --g-lh-7xl: var(--text-7xl--line-height, 1);
+  --g-lh-8xl: var(--text-8xl--line-height, 1);
+  --g-lh-9xl: var(--text-9xl--line-height, 1);
+
+  --g-controls-width: 320px;
+  /* Dialog layer; follows the host's modal layer when it defines one. */
+  --g-z-modal: var(--z-modal, 9999);
+  /* Max width of a game frame; the host supplies the page gutters. */
+  --g-frame-max: 1280px;
+}
+
+.g-root {
+  /* Per-game accent: a skin / host can force one with --g-accent-override; otherwise the game's own
+     (from its theme.ts), otherwise the brand primary. */
+  --g-accent: var(--g-accent-override, var(--g-accent-game, var(--g-primary)));
+  font-family: var(--g-font-body);
+  color: var(--g-fg);
+}
+
+/* Stage backdrop grid */
+.g-grid {
+  background-image:
+    linear-gradient(oklch(1 0 0 / 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(1 0 0 / 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.g-grid-pan {
+  animation: g-grid-pan 22s linear infinite;
+}
+
+/* Number inputs without spinners */
+.g-root input[type='number']::-webkit-outer-spin-button,
+.g-root input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.g-root input[type='number'] {
+  -moz-appearance: textfield;
+}
+
+/* Range slider (risk, target, mines, rows, segments) */
+.g-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--g-control-accent) 0%,
+    var(--g-control-accent) var(--g-slider-fill, 50%),
+    var(--g-surface-3) var(--g-slider-fill, 50%),
+    var(--g-surface-3) 100%
+  );
+  outline: none;
+  cursor: pointer;
+  transition: opacity 150ms ease;
+}
+.g-slider:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.g-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--g-fg);
+  border: 0;
+  box-shadow: 0 2px 8px oklch(0 0 0 / 0.5);
+  transition: transform 120ms ease;
+}
+.g-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+.g-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--g-fg);
+  border: 0;
+  box-shadow: 0 2px 8px oklch(0 0 0 / 0.5);
+}
+
+/* Concentric rings behind the crash multiplier */
+.g-multiplier-ring {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: clamp(280px, 38vw, 460px);
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px solid oklch(1 0 0 / 0.06);
+  pointer-events: none;
+}
+.g-multiplier-ring::before,
+.g-multiplier-ring::after {
+  content: '';
+  position: absolute;
+  inset: -10%;
+  border-radius: 50%;
+  border: 1px dashed oklch(1 0 0 / 0.04);
+}
+.g-multiplier-ring::after {
+  inset: -22%;
+  border-style: solid;
+  border-color: oklch(1 0 0 / 0.025);
+}
+
+/* Animations */
+.g-anim-fade-in {
+  animation: g-fade-in 0.25s ease-out;
+}
+.g-anim-pop-in {
+  animation: g-pop-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.g-anim-shake {
+  animation: g-shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes g-fade-in {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes g-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes g-shake {
+  10%,
+  90% {
+    transform: translate3d(-1px, 0, 0);
+  }
+  20%,
+  80% {
+    transform: translate3d(2px, 0, 0);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translate3d(-4px, 0, 0);
+  }
+  40%,
+  60% {
+    transform: translate3d(4px, 0, 0);
+  }
+}
+@keyframes g-grid-pan {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 40px 40px;
+  }
+}

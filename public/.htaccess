@@ -1,0 +1,16 @@
+# Disable directory browsing completely so Apache never displays directory listings
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Explicitly route /games to index.html for Single Page App routing
+  RewriteRule ^games(/.*)?$ /index.html [L]
+
+  # Standard SPA fallback for all React routes
+  RewriteRule ^index\.html$ - [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /index.html [L]
+</IfModule>

@@ -1,0 +1,134 @@
+/*
+ * Jade's conveyor: belt.png along the bottom of the stage with belt_block's
+ * stripes as its moving tread. Each stone rides in from the left, stops in the
+ * middle to be cut, and rides off to the right as the next one comes in. The
+ * tread slides the same distance (one stage width, 100cqw) in the same time
+ * (--g-jade-feed), so the stones look carried. JadeStage sets
+ * --g-jade-stone-no, which counts the stones fed so far.
+ *
+ * A batch (JadeBatch) comes in as a line of stones --g-jade-step apart, and
+ * the belt moves it a step at a time, stopping each stone under the laser;
+ * --g-jade-belt-steps counts those steps, and --g-jade-belt-ms is how long the
+ * belt's current move takes.
+ */
+
+[data-game='jade'] .g-jade-belt {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--g-jade-belt-h);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+[data-game='jade'] .g-jade-belt-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+[data-game='jade'] .g-jade-belt-tread {
+  position: absolute;
+  inset: 0;
+  background-image: url('../../../assets/games/jade/assets/images/belt_block.png');
+  background-size: auto 100%;
+  background-position-x: calc(
+    var(--g-jade-stone-no) * 100cqw + var(--g-jade-belt-steps) *
+      var(--g-jade-step)
+  );
+  /* The stripes are near white: enough to see the belt move, not glare */
+  opacity: 0.5;
+  transition: background-position-x var(--g-jade-belt-ms) ease-in-out;
+  /* The first stone's ride in */
+  animation: g-jade-belt-in var(--g-jade-feed) ease-in-out;
+  top: 20px;
+}
+
+/* The stones on the belt, stacked in one cell; each spans the stage width */
+[data-game='jade'] .g-jade-track {
+  display: grid;
+  width: 100%;
+}
+
+[data-game='jade'] .g-jade-rider {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: g-jade-ride-in var(--g-jade-feed) ease-in-out both;
+}
+
+[data-game='jade'] .g-jade-rider.is-leaving {
+  pointer-events: none;
+  animation: g-jade-ride-out var(--g-jade-feed) ease-in-out both;
+}
+
+/*
+ * A batch's line: stone n waits n + --g-jade-lead steps short of the laser,
+ * the even ones on the front lane, the odd ones on the back lane. The line
+ * sits --g-jade-moved steps along, easing from one stop to the next.
+ */
+[data-game='jade'] .g-jade-batch {
+  position: relative;
+  width: 100%;
+  height: 140px;
+  transform: translateX(calc(var(--g-jade-moved) * var(--g-jade-step)));
+  transition: transform var(--g-jade-belt-ms) ease-in-out;
+}
+
+[data-game='jade'] .g-jade-car {
+  position: absolute;
+  left: calc(
+    var(--g-jade-laser-x) - (var(--g-jade-car) + var(--g-jade-lead)) *
+      var(--g-jade-step)
+  );
+  translate: -50% 0;
+}
+
+[data-game='jade'] .g-jade-car.is-front {
+  z-index: 1;
+  bottom: var(--g-jade-lane-front);
+}
+
+[data-game='jade'] .g-jade-car.is-back {
+  bottom: var(--g-jade-lane-back);
+}
+
+@keyframes g-jade-belt-in {
+  from {
+    background-position-x: calc(
+      (var(--g-jade-stone-no) - 1) * 100cqw + var(--g-jade-belt-steps) *
+        var(--g-jade-step)
+    );
+  }
+}
+
+@keyframes g-jade-ride-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes g-jade-ride-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-game='jade'] .g-jade-rider,
+  [data-game='jade'] .g-jade-rider.is-leaving {
+    animation-duration: 1ms;
+  }
+  [data-game='jade'] .g-jade-belt-tread,
+  [data-game='jade'] .g-jade-batch {
+    animation: none;
+    transition: none;
+  }
+}

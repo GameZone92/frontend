@@ -1,0 +1,122 @@
+/*
+ * Limbo-only materials. Every value is driven by the shared skin dials
+ * (--g-edge-scale, --g-shadow, --g-gloss, --g-light, --g-outline-*) and by the
+ * per-game tokens in LIMBO_SKIN_HOOKS (theme.ts), with the default look as the
+ * fallback of each `var()`.
+ */
+
+/* ---------- the orb: bezel · groove · inner bezel · dome ---------- */
+.g-limbo-bezel {
+  --s: var(--g-surface-3);
+  --m-hi: calc(100% - 55% * var(--g-gloss));
+  background: conic-gradient(
+    from 200deg,
+    color-mix(in oklab, var(--s) var(--m-hi), white),
+    color-mix(in oklab, var(--s) calc(100% - 15% * var(--g-light)), black),
+    color-mix(in oklab, var(--s) calc(100% - 45% * var(--g-gloss)), white),
+    color-mix(in oklab, var(--s) calc(100% - 20% * var(--g-light)), black),
+    color-mix(in oklab, var(--s) var(--m-hi), white)
+  );
+  box-shadow:
+    inset 0 2px 0 oklch(1 0 0 / calc(0.4 * var(--g-light))),
+    inset 0 -4px 0 oklch(0 0 0 / calc(0.35 * var(--g-light))),
+    0 calc(8px * var(--g-edge-scale)) 0 color-mix(in oklab, var(--s) 40%, black),
+    0 calc(22px * var(--g-edge-scale)) calc(28px * var(--g-shadow)) oklch(0 0 0 / calc(0.5 * var(--g-shadow))),
+    0 0 0 var(--g-outline-w) var(--g-outline-c);
+}
+.g-limbo-groove {
+  box-shadow:
+    inset 0 6px 12px oklch(0 0 0 / calc(0.75 * var(--g-shadow))),
+    inset 0 0 0 3px color-mix(in oklab, var(--orb-c) 70%, black),
+    0 1px 0 oklch(1 0 0 / calc(0.18 * var(--g-light))),
+    0 0 0 var(--g-outline-w-sm) var(--g-outline-c);
+}
+.g-limbo-bezel-in {
+  --s: var(--g-surface-3);
+  background: conic-gradient(
+    from 200deg,
+    color-mix(in oklab, var(--s) calc(100% - 40% * var(--g-gloss)), white),
+    color-mix(in oklab, var(--s) calc(100% - 30% * var(--g-light)), black),
+    color-mix(in oklab, var(--s) calc(100% - 35% * var(--g-gloss)), white),
+    color-mix(in oklab, var(--s) calc(100% - 30% * var(--g-light)), black),
+    color-mix(in oklab, var(--s) calc(100% - 40% * var(--g-gloss)), white)
+  );
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / calc(0.45 * var(--g-light))),
+    inset 0 -2px 0 oklch(0 0 0 / calc(0.4 * var(--g-light))),
+    0 calc(3px * var(--g-edge-scale)) 0 color-mix(in oklab, var(--s) 30%, black),
+    0 calc(6px * var(--g-edge-scale)) calc(10px * var(--g-shadow)) oklch(0 0 0 / calc(0.45 * var(--g-shadow))),
+    0 0 0 var(--g-outline-w-sm) var(--g-outline-c);
+}
+.g-limbo-dome {
+  background-image:
+    var(--g-tex-surface, none),
+    radial-gradient(
+      circle at 50% 42%,
+      color-mix(
+        in oklab,
+        var(--orb-c) calc(16% + 18% * var(--g-gloss)),
+        color-mix(in oklab, var(--g-surface) calc(100% * var(--g-gloss)), var(--g-bg))
+      )
+        0%,
+      color-mix(in oklab, var(--orb-c) 16%, var(--g-bg)) 62%,
+      var(--g-bg) 100%
+    );
+  background-size: var(--g-tex-surface-size, auto), 100% 100%;
+  box-shadow:
+    inset 0 8px 18px oklch(0 0 0 / calc(0.6 * var(--g-shadow))),
+    inset 0 -3px 10px color-mix(in oklab, var(--orb-c) calc(40% * var(--g-glow)), transparent);
+}
+.g-limbo-gloss {
+  background: linear-gradient(180deg, oklch(1 0 0 / calc(0.22 * var(--g-gloss))), oklch(1 0 0 / 0));
+}
+
+/* ---------- target gauge ---------- */
+.g-limbo-rail {
+  background-image: var(--g-tex-surface, none);
+  background-size: var(--g-tex-surface-size, auto);
+  box-shadow:
+    inset 0 4px 8px oklch(0 0 0 / calc(0.65 * var(--g-shadow))),
+    0 1px 0 oklch(1 0 0 / calc(0.08 * var(--g-light))),
+    0 0 0 1px oklch(0 0 0 / 0.4),
+    0 0 0 var(--g-outline-w) var(--g-outline-c);
+}
+.g-limbo-zone {
+  background-image:
+    var(--g-tex-tile, none),
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--zone) calc(100% - 25% * var(--g-gloss)), white),
+      var(--zone) 55%,
+      color-mix(in oklab, var(--zone) calc(100% - 20% * var(--g-light)), black)
+    );
+  background-size: var(--g-tex-tile-size, auto), 100% 100%;
+}
+.g-tile3d.g-limbo-handle {
+  --g-lh-base: var(--g-limbo-handle, oklch(0.9 0 0));
+  background-image:
+    var(--g-tex-tile, none),
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--g-limbo-handle-hi, oklch(0.98 0 0)) calc(100% * var(--g-gloss)), var(--g-lh-base)),
+      color-mix(in oklab, var(--g-limbo-handle-lo, oklch(0.78 0 0)) calc(100% * var(--g-gloss)), var(--g-lh-base))
+    );
+  background-size: var(--g-tex-tile-size, auto), 100% 100%;
+}
+.g-limbo-grip {
+  background: var(--g-limbo-handle-grip, oklch(0 0 0 / 0.35));
+}
+
+/* Texture overlay for glass readouts (g-glass paints its own background). */
+.g-limbo-tex {
+  position: relative;
+}
+.g-limbo-tex::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: var(--g-tex-surface, none);
+  background-size: var(--g-tex-surface-size, auto);
+}

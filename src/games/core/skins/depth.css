@@ -1,0 +1,89 @@
+/*
+ * Skin: depth (the 3D look).
+ * Extruded tiles, gloss, highlights, drop shadows, halos, perspective tilts,
+ * the 3D scene behind the board, cube dice, thick coins and 3D card flips.
+ * This used to be the default; the default is now flat (core/styles/depth.css).
+ * Activate with <html data-g-skin="depth"> (or ?skin=depth in dev).
+ *
+ * The material recipes in core/styles/depth.css are written for this look. A few
+ * of them keep their 3D value as a `var()` fallback (glass, plates, the modal
+ * shadow, extruded numbers …); the flat default sets those variables, so this
+ * skin resets them with `initial`, which brings the built-in 3D fallback back.
+ *
+ * Skins built on the 3D look (cartoon, platform, stake, shuffle) share this base:
+ * they are listed in the selector and override only what they change (their
+ * files load after this one, so at equal specificity they win).
+ */
+[data-g-skin='depth'],
+[data-g-skin='cartoon'],
+[data-g-skin='platform'],
+[data-g-skin='stake'],
+[data-g-skin='shuffle'] {
+  /* --- global dials (multipliers; 0 = off) --- */
+  --g-edge-scale: 1; /* extrusion height of tiles, chips, slabs */
+  --g-depth-scale: 1; /* z-thickness of coins / dice / cards */
+  --g-shadow: 1; /* drop, ground and recess shadow strength */
+  --g-gloss: 1; /* gloss / sheen strength */
+  --g-light: 1; /* inset highlight strength */
+  --g-glow: 1; /* win / loss / live halo strength */
+  --g-tilt: 1; /* perspective tilts (wheel, tower, double …) */
+  --g-perspective: 900px; /* `none` disables perspective */
+  --g-hover-lift: -2px; /* tile hover offset */
+  --g-radius-scale: 1; /* multiplies tile / chip / pad corner radii */
+
+  /* --- tile material --- */
+  --g-tile-hi: 22%; /* how much lighter the top is */
+  --g-tile-lo: 10%; /* how much darker the bottom is */
+  --g-tile-edge-mix: 52%; /* edge colour = tile colour at this %, rest black */
+  --g-sunk-dim: 0; /* extra darkening of revealed / pressed tiles (0–1) */
+
+  /* --- ink outline: none --- */
+  --g-outline-w: 0px;
+  --g-outline-w-sm: 0px;
+  --g-outline-c: transparent;
+
+  /* --- built-in 3D values (the var() fallbacks in the materials) --- */
+  --g-extrude-shadow: initial; /* stage numbers: extruded, with a drop shadow */
+  --g-plate-shadow: initial;
+  --g-glass-bg: initial; /* frosted, top-lit glass */
+  --g-glass-border: initial;
+  --g-glass-blur: initial; /* blur(8px) */
+  --g-modal-shadow: initial; /* scaled by --g-shadow */
+  --g-scrim-blur: initial; /* blur(4px) */
+
+  /* --- stage scene --- */
+  --g-bd-opacity: 1; /* whole 3D scene behind the board */
+  --g-bd-grid: 1; /* faint grid / floor lines */
+
+  /* --- structural switches (read from JS via useSkinVar) --- */
+  --g-die-mode: cube;
+  --g-coin-mode: thick;
+  --g-flip-mode: flip;
+  --g-parallax: 1;
+  --g-finish: glossy;
+  --g-coin-slices: block;
+  --g-deco-display: block;
+}
+
+/*
+ * Bingo in the depth skin: the original Bingo look (dark slate cards, neon green
+ * daubs, amber free square, amber ring and tiles on a winning card (the original
+ * glowing line overlay is gone), gold ring on the latest ball). Scoped to `depth` only so the skins that
+ * share the 3D base above keep their own palettes. The gradient balls and the
+ * daub fill are art, registered in ./depth.assets.tsx.
+ */
+[data-g-skin='depth'] {
+  --g-bingo-card-bg: #151920;
+  --g-bingo-card-border: oklch(1 0 0 / 0.1);
+  --g-bingo-cell: #1f252e;
+  --g-bingo-daub: #18f396;
+  --g-bingo-daub-fg: #052010;
+  --g-bingo-free: #fbbf24;
+  --g-bingo-free-fg: #451a03;
+  --g-bingo-win-ring: #fbbf24;
+  --g-bingo-win-fg: #451a03;
+  --g-bingo-tray-bg: color-mix(in oklab, #12161c 80%, transparent);
+  --g-bingo-tube-bg: linear-gradient(180deg, #1c222a, #14181f 50%, #0f1217);
+  --g-bingo-well-ring: rgb(251 191 36 / 0.8);
+  --g-bingo-ball-fg: #ffffff;
+}

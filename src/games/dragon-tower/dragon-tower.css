@@ -1,0 +1,597 @@
+/* Dragon Tower Custom Animations */
+
+/* 1. Egg Bloom / Opening Animation */
+@keyframes eggBloomShell {
+  0% {
+    transform: scale(0.7) translateY(6px);
+    opacity: 0.6;
+  }
+  40% {
+    transform: scale(1.08) translateY(-2px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes eggPetalLeftOpen {
+  0% {
+    transform: rotate(0deg) translate(0, 0);
+  }
+  30% {
+    transform: rotate(0deg) translate(0, 0);
+  }
+  100% {
+    transform: rotate(-24deg) translate(-5px, 2px);
+  }
+}
+
+@keyframes eggPetalRightOpen {
+  0% {
+    transform: rotate(0deg) translate(0, 0);
+  }
+  30% {
+    transform: rotate(0deg) translate(0, 0);
+  }
+  100% {
+    transform: rotate(24deg) translate(5px, 2px);
+  }
+}
+
+@keyframes eggOrbEmerge {
+  0% {
+    transform: scale(0.3) translateY(8px);
+    opacity: 0;
+    filter: drop-shadow(0 0 0px rgba(59, 130, 246, 0));
+  }
+  40% {
+    transform: scale(0.6) translateY(4px);
+    opacity: 0.5;
+  }
+  75% {
+    transform: scale(1.15) translateY(-2px);
+    filter: drop-shadow(0 0 16px rgba(59, 130, 246, 1));
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+    filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.75));
+  }
+}
+
+.animate-egg-bloom {
+  animation: eggBloomShell 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-petal-left {
+  transform-origin: 30px 60px;
+  animation: eggPetalLeftOpen 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-petal-right {
+  transform-origin: 30px 60px;
+  animation: eggPetalRightOpen 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-orb-emerge {
+  transform-origin: 30px 42px;
+  animation: eggOrbEmerge 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* 2. Fiery Skull Explosion & Burning Flame Animation */
+@keyframes flameLick {
+  0% {
+    transform: scale(1) rotate(0deg) translateY(0);
+    filter: drop-shadow(0 0 14px rgba(244, 63, 94, 0.8));
+  }
+  25% {
+    transform: scale(1.05, 0.97) rotate(-2deg) translateY(-4px);
+    filter: drop-shadow(0 -4px 22px rgba(244, 63, 94, 0.95));
+  }
+  50% {
+    transform: scale(0.96, 1.08) rotate(2deg) translateY(-8px);
+    filter: drop-shadow(0 -6px 28px rgba(251, 113, 133, 0.9));
+  }
+  75% {
+    transform: scale(1.04, 0.98) rotate(-1.5deg) translateY(-4px);
+    filter: drop-shadow(0 -4px 22px rgba(244, 63, 94, 1));
+  }
+  100% {
+    transform: scale(1) rotate(0deg) translateY(0);
+    filter: drop-shadow(0 0 14px rgba(244, 63, 94, 0.8));
+  }
+}
+
+@keyframes skullBurst {
+  0% {
+    transform: scale(0.4) rotate(-8deg);
+    opacity: 0;
+  }
+  40% {
+    transform: scale(1.2) rotate(4deg);
+    opacity: 1;
+  }
+  65% {
+    transform: scale(0.95) rotate(-2deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes skullSparkRise1 {
+  0% {
+    transform: translateY(0) translateX(0) scale(1);
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(-65px) translateX(-18px) scale(0.25);
+    opacity: 0;
+  }
+}
+
+@keyframes skullSparkRise2 {
+  0% {
+    transform: translateY(0) translateX(0) scale(1);
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(-85px) translateX(22px) scale(0.2);
+    opacity: 0;
+  }
+}
+
+@keyframes skullSparkRise3 {
+  0% {
+    transform: translateY(0) translateX(0) scale(1.1);
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-105px) translateX(-10px) scale(0.3);
+    opacity: 0;
+  }
+}
+
+@keyframes skullSparkRise4 {
+  0% {
+    transform: translateY(0) translateX(0) scale(1);
+    opacity: 1;
+  }
+  40% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(-75px) translateX(16px) scale(0.15);
+    opacity: 0;
+  }
+}
+
+@keyframes skullSparkRise5 {
+  0% {
+    transform: translateY(0) translateX(0) scale(1);
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-95px) translateX(-26px) scale(0.2);
+    opacity: 0;
+  }
+}
+
+.animate-fire-burn {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  animation: flameLick 0.8s ease-in-out infinite;
+}
+
+.animate-skull-burst {
+  transform-origin: center center;
+  animation: skullBurst 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-skull-spark-1 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: skullSparkRise1 0.85s ease-out infinite;
+}
+
+.animate-skull-spark-2 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: skullSparkRise2 1.05s ease-out infinite 0.18s;
+}
+
+.animate-skull-spark-3 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: skullSparkRise3 0.95s ease-out infinite 0.35s;
+}
+
+.animate-skull-spark-4 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: skullSparkRise4 1.15s ease-out infinite 0.5s;
+}
+
+.animate-skull-spark-5 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: skullSparkRise5 0.78s ease-out infinite 0.25s;
+}
+
+.animate-ember-1 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: skullSparkRise1 0.9s ease-out infinite;
+}
+
+.animate-ember-2 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: skullSparkRise2 1.1s ease-out infinite 0.25s;
+}
+
+.animate-ember-3 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: skullSparkRise3 0.75s ease-out infinite 0.5s;
+}
+
+/* 3. Large Background Dragon Wings Flap & Roar Animation */
+@keyframes wingFlapLeftAngry {
+  0% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-6deg) translateY(-4px);
+  }
+  100% {
+    transform: rotate(5deg) translateY(3px);
+  }
+}
+
+@keyframes wingFlapRightAngry {
+  0% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(6deg) translateY(-4px);
+  }
+  100% {
+    transform: rotate(-5deg) translateY(3px);
+  }
+}
+
+@keyframes dragonHeadRoarAngry {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  20% {
+    transform: translateY(-3px) rotate(-1.5deg) scale(1.04);
+  }
+  40% {
+    transform: translateY(2px) rotate(1.5deg) scale(1.06);
+  }
+  60% {
+    transform: translateY(-2px) rotate(-1deg) scale(1.04);
+  }
+  80% {
+    transform: translateY(1px) rotate(1deg) scale(1.02);
+  }
+}
+
+@keyframes wingGentleHoverLeft {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-2deg) translateY(-3px);
+  }
+}
+
+@keyframes wingGentleHoverRight {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(2deg) translateY(-3px);
+  }
+}
+
+.animate-wing-left-angry {
+  transform-box: fill-box;
+  transform-origin: 90% 85%;
+  animation: wingFlapLeftAngry 0.35s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+
+.animate-wing-right-angry {
+  transform-box: fill-box;
+  transform-origin: 10% 85%;
+  animation: wingFlapRightAngry 0.35s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+
+.animate-wing-left-hover {
+  transform-box: fill-box;
+  transform-origin: 90% 85%;
+  animation: wingGentleHoverLeft 3.5s ease-in-out infinite;
+}
+
+.animate-wing-right-hover {
+  transform-box: fill-box;
+  transform-origin: 10% 85%;
+  animation: wingGentleHoverRight 3.5s ease-in-out infinite;
+}
+
+.animate-head-angry-roar {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: dragonHeadRoarAngry 0.35s ease-in-out infinite;
+}
+
+/* 4. Scary Jungle Animations */
+@keyframes jungleVineSway1 {
+  0% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+  100% {
+    transform: rotate(-3deg);
+  }
+}
+
+@keyframes jungleVineSway2 {
+  0% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-5deg);
+  }
+  100% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes mistDriftSlow {
+  0% {
+    transform: translateX(-5%) translateY(0);
+    opacity: 0.18;
+  }
+  50% {
+    transform: translateX(5%) translateY(-4px);
+    opacity: 0.28;
+  }
+  100% {
+    transform: translateX(-5%) translateY(0);
+    opacity: 0.18;
+  }
+}
+
+@keyframes sporeFloat1 {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.8;
+  }
+  70% {
+    opacity: 0.6;
+    transform: translateY(-40px) translateX(12px);
+  }
+  100% {
+    transform: translateY(-80px) translateX(-8px);
+    opacity: 0;
+  }
+}
+
+@keyframes sporeFloat2 {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.7;
+  }
+  65% {
+    opacity: 0.5;
+    transform: translateY(-50px) translateX(-15px);
+  }
+  100% {
+    transform: translateY(-90px) translateX(10px);
+    opacity: 0;
+  }
+}
+
+.animate-jungle-vine-left {
+  transform-origin: 30px 0px;
+  animation: jungleVineSway1 5.5s ease-in-out infinite alternate;
+}
+
+.animate-jungle-vine-right {
+  transform-origin: 70px 0px;
+  animation: jungleVineSway2 6.5s ease-in-out infinite alternate;
+}
+
+.animate-mist-drift {
+  animation: mistDriftSlow 14s ease-in-out infinite;
+}
+
+.animate-spore-1 {
+  animation: sporeFloat1 6s ease-out infinite;
+}
+
+.animate-spore-2 {
+  animation: sporeFloat2 7.5s ease-out infinite 2s;
+}
+
+.animate-spore-3 {
+  animation: sporeFloat1 8s ease-out infinite 4s;
+}
+
+/* 5. Dragon Roar, Fire Flow & Claw Slam Animations */
+@keyframes dragonFireFlow {
+  0% {
+    transform: scaleX(0.7) scaleY(0.4);
+    opacity: 0;
+  }
+  20% {
+    transform: scaleX(1.1) scaleY(1.05);
+    opacity: 0.95;
+    filter: drop-shadow(0 0 20px #38bdf8);
+  }
+  40% {
+    transform: scaleX(0.95) scaleY(1.15);
+    opacity: 0.85;
+    filter: drop-shadow(0 0 30px #0284c7);
+  }
+  60% {
+    transform: scaleX(1.18) scaleY(1.02);
+    opacity: 0.98;
+    filter: drop-shadow(0 0 25px #38bdf8);
+  }
+  80% {
+    transform: scaleX(0.92) scaleY(1.1);
+    opacity: 0.9;
+    filter: drop-shadow(0 0 35px #60a5fa);
+  }
+  100% {
+    transform: scaleX(1) scaleY(1);
+    opacity: 0.95;
+    filter: drop-shadow(0 0 22px #38bdf8);
+  }
+}
+
+@keyframes dragonFireEmber {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(110px) scale(0.2) translateX(var(--drift, 8px));
+    opacity: 0;
+  }
+}
+
+@keyframes clawSlamAngryLeft {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  20% {
+    transform: translateY(-5px) rotate(-3deg);
+  }
+  35% {
+    transform: translateY(2px) rotate(1deg);
+  }
+  60% {
+    transform: translateY(-3px) rotate(-2deg);
+  }
+  75% {
+    transform: translateY(1px) rotate(0deg);
+  }
+}
+
+@keyframes clawSlamAngryRight {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  20% {
+    transform: translateY(-5px) rotate(3deg);
+  }
+  35% {
+    transform: translateY(2px) rotate(-1deg);
+  }
+  60% {
+    transform: translateY(-3px) rotate(2deg);
+  }
+  75% {
+    transform: translateY(1px) rotate(0deg);
+  }
+}
+
+.animate-dragon-fire {
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: dragonFireFlow 0.5s ease-out infinite alternate;
+}
+
+.animate-claw-left-angry {
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: clawSlamAngryLeft 0.38s ease-in-out infinite;
+}
+
+.animate-claw-right-angry {
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: clawSlamAngryRight 0.38s ease-in-out infinite;
+}
+
+@keyframes dragonEmberDrop1 {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(90px) translateX(-14px) scale(0.2);
+    opacity: 0;
+  }
+}
+
+@keyframes dragonEmberDrop2 {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(105px) translateX(16px) scale(0.2);
+    opacity: 0;
+  }
+}
+
+@keyframes dragonEmberDrop3 {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(120px) translateX(-6px) scale(0.3);
+    opacity: 0;
+  }
+}
+
+.animate-dragon-ember-1 {
+  animation: dragonEmberDrop1 0.75s ease-out infinite;
+}
+
+.animate-dragon-ember-2 {
+  animation: dragonEmberDrop2 0.85s ease-out infinite 0.15s;
+}
+
+.animate-dragon-ember-3 {
+  animation: dragonEmberDrop3 0.7s ease-out infinite 0.3s;
+}
+
+.animate-dragon-ember-4 {
+  animation: dragonEmberDrop1 0.9s ease-out infinite 0.45s;
+}
+
+.animate-dragon-ember-5 {
+  animation: dragonEmberDrop2 0.65s ease-out infinite 0.2s;
+}
+

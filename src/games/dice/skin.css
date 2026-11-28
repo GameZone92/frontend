@@ -1,0 +1,60 @@
+/*
+ * Dice-only materials. Every value is driven by the shared skin dials
+ * (--g-edge-scale, --g-shadow, --g-gloss, --g-light, --g-outline-*) and by the
+ * per-game tokens listed in DICE_SKIN_HOOKS (theme.ts), with the default look as
+ * the fallback of each `var()`.
+ */
+
+/* Recessed track the die slides on. */
+.g-dice-rail {
+  background-image: var(--g-tex-surface, none);
+  background-size: var(--g-tex-surface-size, auto);
+  box-shadow:
+    inset 0 4px 8px oklch(0 0 0 / calc(0.65 * var(--g-shadow))),
+    0 1px 0 oklch(1 0 0 / calc(0.08 * var(--g-light))),
+    0 0 0 1px oklch(0 0 0 / 0.4),
+    0 0 0 var(--g-outline-w) var(--g-outline-c);
+}
+
+/* Win / lose zone fill: a lit tube that goes flat when gloss/light are 0. */
+.g-dice-zone {
+  background-image:
+    var(--g-tex-tile, none),
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--zone) calc(100% - 25% * var(--g-gloss)), white),
+      var(--zone) 55%,
+      color-mix(in oklab, var(--zone) calc(100% - 20% * var(--g-light)), black)
+    );
+  background-size: var(--g-tex-tile-size, auto), 100% 100%;
+}
+
+/* Target handle (the draggable grip). */
+.g-tile3d.g-dice-handle {
+  --g-dh-base: var(--g-dice-handle, oklch(0.9 0 0));
+  background-image:
+    var(--g-tex-tile, none),
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--g-dice-handle-hi, oklch(0.98 0 0)) calc(100% * var(--g-gloss)), var(--g-dh-base)),
+      color-mix(in oklab, var(--g-dice-handle-lo, oklch(0.78 0 0)) calc(100% * var(--g-gloss)), var(--g-dh-base))
+    );
+  background-size: var(--g-tex-tile-size, auto), 100% 100%;
+}
+.g-dice-grip {
+  background: var(--g-dice-handle-grip, oklch(0 0 0 / 0.35));
+}
+
+/* Texture overlay for glass readouts (g-glass paints its own background). */
+.g-dice-tex {
+  position: relative;
+}
+.g-dice-tex::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: var(--g-tex-surface, none);
+  background-size: var(--g-tex-surface-size, auto);
+}

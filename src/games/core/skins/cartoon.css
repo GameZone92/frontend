@@ -1,0 +1,143 @@
+/*
+ * Skin: cartoon.
+ * Bright saturated palette, thick black outlines, hard offset shadows, a
+ * playful font, and TEXTURES: a star-and-dot pattern on every stage and stripes
+ * on tiles. Art (gem, bomb, coin faces, card back …) comes from
+ * ./cartoon.assets.tsx. Activate with <html data-g-skin="cartoon">.
+ *
+ * Texture URLs: use absolute / root-relative URLs or data: URIs. A relative
+ * url() inside a custom property resolves against the stylesheet that USES the
+ * variable (core/styles/*.css), not against this file.
+ */
+[data-g-skin='cartoon'] {
+  /* palette */
+  --g-bg: #fff3c4;
+  --g-surface: #fffaf0;
+  --g-surface-2: #ffe9a8;
+  --g-surface-3: #ffd470;
+  --g-stage: #6ec6ff;
+  --g-input: #ffffff;
+  --g-border: #1a1a1a;
+  --g-fg: #1a1a1a;
+  --g-muted: #6b5b3e;
+  --g-primary: #ff5a36;
+  --g-primary-hover: #ff7a5c;
+  --g-primary-fg: #ffffff;
+  --g-success: #2ecc71;
+  --g-success-fg: #0b2a17;
+  --g-danger: #ff4d6d;
+  --g-gold: #ffc400;
+  --g-gold-fg: #3a2a00;
+  --g-info: #2d9cff;
+  --g-violet: #9b5cff;
+  --g-pink: #ff6fb5;
+  --g-radius: 14px;
+  --g-radius-lg: 20px;
+  --g-font-heading: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', cursive;
+  --g-font-body: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', sans-serif;
+
+  /* depth: chunky hard edges instead of soft 3D shading */
+  --g-edge-scale: 0.8;
+  --g-shadow: 0;
+  --g-gloss: 0.35;
+  --g-light: 0.3;
+  --g-tile-hi: 0%;
+  --g-tile-lo: 0%;
+  --g-tile-edge-mix: 12%;
+  --g-sunk-dim: 0.12;
+  --g-radius-scale: 1.4;
+  --g-perspective: 1200px;
+  --g-tilt: 0.5;
+  --g-hover-lift: -3px;
+
+  /* ink */
+  --g-outline-w: 3px;
+  --g-outline-w-sm: 2px;
+  --g-outline-c: #1a1a1a;
+  --g-text-stroke-w: 2px;
+  --g-text-stroke-c: #1a1a1a;
+  --g-extrude-shadow: 3px 3px 0 #1a1a1a;
+  --g-plate-w: 3px;
+  --g-plate-c: #1a1a1a;
+  --g-plate-shadow: 6px 6px 0 #1a1a1a;
+  --g-glass-bg: #fffaf0;
+  --g-glass-border: #1a1a1a;
+  --g-glass-blur: none;
+  --g-modal-shadow: 8px 8px 0 #1a1a1a;
+  --g-scrim-bg: oklch(0.25 0.06 270 / 0.55);
+  --g-btn-shadow: 0 4px 0 #1a1a1a;
+
+  /* scene off, texture on */
+  --g-bd-opacity: 0;
+  --g-bd-grid: 0;
+  --g-deco-display: none;
+  --g-parallax: 0;
+  --g-finish: flat; /* solid fills in SVG / canvas art (wheel, crash, plinko …) */
+  --g-die-mode: flat;
+  --g-coin-slices: none;
+  --g-tex-stage: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Ccircle cx='14' cy='14' r='6' fill='%23ffffff' fill-opacity='.7'/%3E%3Ccircle cx='52' cy='50' r='4' fill='%23ffffff' fill-opacity='.7'/%3E%3Cpath d='M54 8l2.6 5.4 5.9.9-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.9z' fill='%23ffe066' stroke='%231a1a1a' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --g-tex-stage-size: 72px;
+  --g-hint-bg: oklch(1 0 0 / 0.8); /* plate behind stage hint text */
+  --g-hint-px: 0.7rem;
+  --g-tex-stage-opacity: 0.45; /* keep small text on the stage readable */
+  --g-tex-tile: repeating-linear-gradient(
+    135deg,
+    oklch(1 0 0 / 0.22) 0 7px,
+    transparent 7px 14px
+  );
+  --g-tex-button: repeating-linear-gradient(
+    135deg,
+    oklch(1 0 0 / 0.18) 0 6px,
+    transparent 6px 12px
+  );
+  --g-tex-surface: radial-gradient(
+    circle at 1px 1px,
+    oklch(0.4 0.05 80 / 0.12) 1.2px,
+    transparent 1.4px
+  );
+  --g-tex-surface-size: 14px 14px;
+
+  /* ---- per-game tokens (kept here so game folders hold no skin code) ---- */
+  /* double */
+  --g-double-black: color-mix(in oklab, var(--g-fg) 88%, var(--g-violet));
+  --g-double-black-fg: var(--g-primary-fg);
+  /* plinko */
+  --g-plinko-board: var(--g-surface-2);
+  --g-plinko-board-bottom: var(--g-surface-2);
+  --g-plinko-rim: var(--g-fg);
+  --g-plinko-rail: var(--g-surface-3);
+  --g-plinko-rail-dark: var(--g-surface-3);
+  --g-plinko-peg: var(--g-primary);
+  --g-plinko-peg-highlight: var(--g-primary-hover);
+  --g-plinko-peg-shade: var(--g-primary);
+  --g-plinko-slot-low: var(--g-info);
+  --g-plinko-slot-low-text: var(--g-primary-fg);
+  --g-plinko-slot-mid: var(--g-success);
+  --g-plinko-slot-mid-text: var(--g-fg);
+  --g-plinko-slot-high: var(--g-gold);
+  --g-plinko-slot-high-text: var(--g-fg);
+  --g-plinko-slot-mega: var(--g-danger);
+  --g-plinko-slot-mega-text: var(--g-primary-fg);
+  --g-plinko-slot-shine: oklch(1 0 0 / 0.45);
+  --g-plinko-ball: var(--g-gold);
+  --g-plinko-ball-light: var(--g-gold);
+  --g-plinko-ball-dark: var(--g-gold);
+  --g-plinko-ball-trail: var(--g-gold);
+  --g-plinko-outline: var(--g-fg);
+  --g-plinko-outline-w: 2.5;
+  --g-plinko-recess: 0;
+  --g-plinko-font: var(--g-font-heading);
+  --g-plinko-slab: var(--g-fg);
+  /* scratch */
+  --g-scratch-cell: oklch(0.8 0.08 230);
+  --g-scratch-paper: var(--g-surface);
+  --g-scratch-ink: var(--g-fg);
+  --g-scratch-pill: var(--g-surface);
+  --g-scratch-foil: oklch(0.8 0.08 230);
+  --g-scratch-foil-hi: oklch(0.95 0.04 230);
+  --g-scratch-foil-lo: oklch(0.68 0.1 240);
+  --g-scratch-foil-ink: var(--g-fg);
+  --g-scratch-symbol-filter: none;
+  --g-tex-foil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M0 28L28 0M-7 7L7 -7M21 35L35 21' stroke='%23ffffff' stroke-opacity='.55' stroke-width='3'/%3E%3Ccircle cx='20' cy='9' r='1.8' fill='%23ffffff'/%3E%3Ccircle cx='7' cy='21' r='1.4' fill='%23ffffff'/%3E%3C/svg%3E");
+  --g-tex-foil-size: 28px 28px;
+}

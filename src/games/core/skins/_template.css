@@ -1,0 +1,115 @@
+/*
+ * SKIN TEMPLATE. Copy to core/skins/<name>.css, rename the selector, delete
+ * what you do not change (every variable has a default in core/styles/*.css),
+ * and import the file from core/skins/index.ts. Activate with
+ *   <html data-g-skin="<name>">   or   <GameFrame skin="<name>" …>
+ *
+ * Values shown are the 3D ("depth" skin) values; the defaults are flat (see
+ * core/styles/depth.css). Colours default to the
+ * host app's tokens when it has them.
+ */
+[data-g-skin='your-skin'] {
+   /* ---------------------------------------------------------------- palette */
+   /* --g-bg: …; --g-stage: …; --g-surface: …; --g-surface-2: …; --g-surface-3: …;
+     --g-input: …; --g-border: …; --g-fg: …; --g-muted: …;
+     --g-primary: …; --g-primary-hover: …; --g-primary-fg: …;
+     --g-success / -fg; --g-danger; --g-gold / -fg; --g-info; --g-violet; --g-pink;
+     --g-accent-override: …   (forces one accent on every game, else each uses its own) */
+
+   /* ------------------------------------------------------- type & geometry */
+   /* --g-font-heading; --g-font-body; --g-radius: 8px; --g-radius-lg: 12px;
+     --g-radius-scale: 1  (tile / chip / die corner multiplier)
+     --g-text-xs … --g-text-9xl  (type scale)                                */
+
+   /* ------------------------------------------------------- depth dials 0–1 */
+   --g-edge-scale: 1;
+   /* extrusion height of tiles, chips, slabs            */
+   --g-depth-scale: 1;
+   /* z-thickness of coins, dice, cards                  */
+   --g-shadow: 1;
+   /* drop / ground / recess shadow strength             */
+   --g-gloss: 1;
+   /* gloss and sheen                                    */
+   --g-light: 1;
+   /* inset highlights                                   */
+   --g-glow: 1;
+   /* win / loss / live halos                            */
+   --g-tilt: 1;
+   /* perspective tilts (wheel, tower, double …)         */
+   --g-perspective: 900px;
+   /* `none` = no perspective                            */
+   --g-hover-lift: -2px;
+
+   /* ----------------------------------------------------------------- tiles */
+   --g-tile-hi: 22%;
+   /* lighter top   */
+   --g-tile-lo: 10%;
+   /* darker bottom */
+   --g-tile-edge-mix: 52%;
+   /* edge colour (lower = darker edge) */
+   --g-sunk-dim: 0;
+   /* extra darkening of revealed tiles */
+
+   /* ------------------------------------------------------------------- ink */
+   --g-outline-w: 0px;
+   /* outline on tiles, buttons, fields, plates */
+   --g-outline-w-sm: 0px;
+   /* outline on tags, small chips              */
+   --g-outline-c: transparent;
+   --g-text-stroke-w: 0px;
+   --g-text-stroke-c: transparent;
+   /* --g-extrude-shadow: none | <text-shadow list>   (stage numbers)          */
+   /* --g-plate-w / --g-plate-c / --g-plate-shadow    (frame, info panels)     */
+   /* --g-btn-shadow: <box-shadow>                    (filled buttons)         */
+   /* --g-hint-bg / --g-hint-px                      (plate behind stage hint text) */
+   /* --g-glass-bg / --g-glass-border / --g-glass-blur                          */
+   /* --g-modal-shadow / --g-scrim-bg / --g-scrim-blur   (dialogs)             */
+
+   /* ----------------------------------------------------------------- scene */
+   --g-bd-opacity: 1;
+   /* 0 = no 3D scene behind the board */
+   --g-bd-grid: 1;
+   --g-deco-display: block;
+   /* none = hide purely decorative 3D bits */
+
+   /* ------------------------------------------------- structure (read by JS) */
+   --g-die-mode: cube;
+   /* cube | flat   */
+   --g-coin-slices: block;
+   /* none = flat coin edge */
+   --g-flip-mode: flip;
+   /* flip | fade   (playing cards) */
+   --g-parallax: 1;
+   /* 0 = no pointer tilt */
+   --g-finish: glossy;
+   /* glossy | flat  (gradients / highlights in SVG & canvas art) */
+
+   /* -------------------------------------------------------------- textures */
+   /* Image layers; `none` = the plain CSS design. Use absolute / root-relative
+     URLs or data: URIs (a relative url() resolves against core/styles/*.css). */
+   /* --g-tex-stage: url(…);  --g-tex-stage-size: 72px;  --g-tex-stage-opacity: 1;
+     --g-tex-surface        (frame, controls, panels)    --g-tex-surface-size
+     --g-tex-tile           (every tile)                 --g-tex-tile-size
+     --g-tex-button         (filled buttons)
+     --g-tex-chip           (chips)
+     --g-tex-card-back / --g-tex-card-face
+     --g-tex-felt           (card-table felt)
+     --g-tex-foil           (scratch card cover)                                */
+
+   /* -------------------------------------------------- neutrals of the art */
+   /* Recolour the built-in art without replacing it (defaults shown):
+     --g-scene-hi: oklch(0.2 0 0); --g-scene-mid: oklch(0.14 0 0); --g-scene-lo: oklch(0.11 0 0);
+     --g-chip-stripe: oklch(0.98 0 0);  --g-die: oklch(0.96 0.01 85);
+     --g-pip-hi: oklch(0.4 0 0); --g-pip-lo: oklch(0.1 0 0);
+     --g-bomb-hi / --g-bomb / --g-bomb-lo / --g-bomb-cap / --g-bomb-fuse;
+     --g-card-back-shade: oklch(0.16 0 0)   (the dark the card back's accent is mixed into)
+     Per-game colours (--g-wheel-*, --g-crash-*, --g-plinko-* …): see each game's
+     README; ./platform.css sets every one of them.                          */
+
+   /* ---------------------------------------------------------- image assets */
+   /* One image URL per art slot (JS-free). Slots are listed in SKINNING.md and
+     in each game's README, e.g.:
+     --g-asset-gem: url(…);  --g-asset-bomb: url(…);  --g-asset-card-back: url(…);
+     --g-asset-coin-heads: url(…);  --g-asset-coin-tails: url(…);  …
+     For React elements / components use registerGameSkin() (see ./cartoon.assets.tsx). */
+}

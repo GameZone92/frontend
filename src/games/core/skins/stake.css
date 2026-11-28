@@ -1,0 +1,185 @@
+/*
+ * Skin: stake.
+ * The flat game pieces of the Stake Originals style, inside the platform's own
+ * panels, colours and fonts (the `:root` tokens in src/index.css):
+ *  - borrowed: flat, matte pieces (no gradients, gloss, glow, scenes or tilted
+ *    boards); tiles with a short, hard bottom lip that lift on hover;
+ *  - platform: every panel, field, button and accent is the platform's (same
+ *    surfaces as the `platform` skin, violet --primary bet button and accent,
+ *    the platform fonts), semantic colours for wins / busts / payouts.
+ * No Stake art, logos or names are used, and every colour is a platform token
+ * or a color-mix() of platform tokens. Lips and shadows are the depth kit's
+ * black at an alpha, as on the platform.
+ * Activate with <html data-g-skin="stake"> (or ?skin=stake in dev).
+ */
+[data-g-skin='stake'] {
+  /* ---------------------------------------------------------------- palette */
+  --g-bg: var(--background);
+  /* panels and fields: the platform's surface ladder (as in the platform skin) */
+  --g-stage: var(--background);
+  --g-surface: var(--card);
+  --g-surface-2: var(--secondary);
+  --g-surface-3: var(--accent); /* tiles */
+  --g-input: var(--secondary); /* the platform field: bg-secondary + border-border */
+  --g-border: var(--border);
+  --g-fg: var(--foreground);
+  --g-muted: var(--muted-foreground);
+  /* the platform's violet bet button */
+  --g-primary: var(--primary);
+  --g-primary-hover: var(--primary-hover);
+  --g-primary-fg: var(--foreground);
+  --g-success: var(--success);
+  --g-success-fg: var(--background);
+  --g-danger: var(--destructive);
+  --g-gold: var(--gold);
+  --g-gold-fg: var(--background);
+  --g-info: var(--info);
+  --g-violet: var(--violet-light);
+  --g-pink: var(--primary);
+  --g-accent-override: var(--primary); /* slider fills, picks, active states */
+
+  /* ------------------------------------------------- type & geometry */
+  /* the platform fonts: headings and big numbers on --font-heading, the rest on --font-body */
+  --g-font-heading: var(--font-heading);
+  --g-font-body: var(--font-body);
+  --g-radius: var(--radius);
+  --g-radius-scale: 0.67; /* 12px tiles become 8px */
+
+  /* ------------------------------------------------- flat, with a hard lip */
+  --g-edge-scale: 0.75; /* tile / chip lip: about 4px */
+  --g-depth-scale: 0;
+  --g-shadow: 0;
+  --g-gloss: 0;
+  --g-light: 0;
+  --g-glow: 0.25;
+  --g-tilt: 0;
+  --g-hover-lift: -2px;
+  --g-tile-hi: 0%;
+  --g-tile-lo: 0%;
+  --g-tile-edge-mix: 80%; /* the lip: the tile colour, darker (stays lighter than the board) */
+  --g-sunk-dim: 0.55; /* revealed tiles drop to the board's dark tone */
+  --g-extrude-shadow: none;
+
+  /* ---------------------------------------------------------------- panels */
+  /* the platform's panel treatment (top-lit sheen, hairline edge), as in the platform skin */
+  --g-tex-surface: var(--surface-sheen);
+  --g-plate-shadow: var(--surface-edge);
+  --g-glass-bg: color-mix(in oklab, var(--card) 72%, transparent);
+  --g-glass-border: var(--border);
+  --g-glass-blur: none;
+  --g-modal-shadow: var(--shadow-overlay);
+  --g-scrim-blur: none;
+
+  /* ------------------------------------------------- scene and structure */
+  --g-bd-opacity: 0;
+  --g-bd-grid: 0;
+  --g-deco-display: none;
+  --g-parallax: 0;
+  --g-finish: flat;
+  --g-die-mode: flat;
+  --g-coin-slices: none;
+
+  /* ------------------------------------------------- shared pieces (flat) */
+  --g-chip-stripe: var(--foreground);
+  --g-die: var(--paper);
+  --g-pip-hi: var(--ink);
+  --g-pip-lo: var(--ink);
+  --g-bomb: var(--background);
+  --g-bomb-cap: var(--accent);
+  --g-bomb-fuse: var(--muted-foreground);
+
+  /* ------------------------- flat playing cards on the platform's paper / ink */
+  --g-card-paper: var(--paper);
+  --g-card-ink: var(--ink);
+  --g-card-red: var(--destructive);
+  --g-card-edge: var(--muted-foreground);
+  --g-card-back-shade: var(--background);
+  --g-card-font: var(--font-heading);
+
+  /* --------------------------------------------------------- per-game tokens */
+  /* coinflip: a flat gold coin with dark inks */
+  --g-coinflip-ink: var(--art-yellow);
+  --g-coinflip-emblem: var(--art-yellow);
+
+  /* crash */
+  --g-crash-hull-a: var(--foreground);
+  --g-crash-hull-b: var(--foreground);
+  --g-crash-hull-c: var(--muted-foreground);
+  --g-crash-hull-d: var(--accent);
+  --g-crash-engine: var(--secondary);
+  --g-crash-window: var(--background);
+  --g-crash-window-rim: var(--muted-foreground);
+  --g-crash-flash: var(--foreground);
+  --g-crash-pad: var(--accent);
+
+  /* dice / limbo: a plain light handle */
+  --g-dice-handle: var(--foreground);
+  --g-dice-handle-grip: var(--muted-foreground);
+  --g-limbo-handle: var(--foreground);
+  --g-limbo-handle-grip: var(--muted-foreground);
+
+  /* double */
+  --g-double-black: var(--secondary);
+  --g-double-black-fg: var(--foreground);
+
+  /* keno / mines / tower: flat board plates in the board tone */
+  --g-keno-tray-bg: var(--background);
+  --g-mines-tray-bg: var(--background);
+  --g-tower-tray-bg: var(--background);
+  --g-mines-glow: transparent;
+
+  /* plinko (canvas): white pegs, buckets warming from yellow (centre) to red (edges) */
+  --g-plinko-board: transparent;
+  --g-plinko-board-bottom: transparent;
+  --g-plinko-rim: transparent;
+  --g-plinko-rail: transparent;
+  --g-plinko-rail-dark: transparent;
+  --g-plinko-slab: transparent;
+  --g-plinko-peg: var(--foreground);
+  --g-plinko-slot-low: var(--gold);
+  --g-plinko-slot-low-text: var(--background);
+  --g-plinko-slot-mid: color-mix(in oklab, var(--gold) 65%, var(--destructive));
+  --g-plinko-slot-mid-text: var(--background);
+  --g-plinko-slot-high: color-mix(in oklab, var(--destructive) 65%, var(--gold));
+  --g-plinko-slot-high-text: var(--background);
+  --g-plinko-slot-mega: var(--destructive);
+  --g-plinko-slot-mega-text: var(--background);
+  --g-plinko-slot-pulse: var(--foreground);
+  --g-plinko-ball: var(--destructive);
+  --g-plinko-ball-trail: var(--destructive);
+  --g-plinko-outline-w: 0;
+  --g-plinko-recess: 0;
+  --g-plinko-font: var(--font-body);
+
+  /* scratch */
+  --g-scratch-cell: var(--accent);
+  --g-scratch-paper: var(--foreground);
+  --g-scratch-ink: var(--background);
+  --g-scratch-pill: var(--background);
+  --g-scratch-foil: var(--muted-foreground);
+  --g-scratch-foil-hi: var(--muted-foreground);
+  --g-scratch-foil-lo: var(--muted-foreground);
+  --g-scratch-foil-ink: var(--background);
+  --g-scratch-symbol-filter: none;
+
+  /* wheel: flat dark disc, flat segments */
+  --g-wheel-interior-a: var(--secondary);
+  --g-wheel-interior-b: var(--secondary);
+  --g-wheel-hub-base-a: var(--background);
+  --g-wheel-hub-base-b: var(--background);
+  --g-wheel-hub-dome-a: var(--secondary);
+  --g-wheel-hub-dome-b: var(--secondary);
+  --g-wheel-hub-dome-c: var(--secondary);
+  --g-wheel-rim-a: var(--background);
+  --g-wheel-rim-b: var(--background);
+  --g-wheel-rim-c: var(--background);
+  --g-wheel-rim-d: var(--background);
+  --g-wheel-side-a: var(--background);
+  --g-wheel-side-b: var(--background);
+  --g-wheel-under: var(--background);
+  --g-wheel-well: var(--background);
+  --g-wheel-hub-shadow: var(--background);
+  --g-wheel-slice-zero-a: var(--accent);
+  --g-wheel-slice-zero-b: var(--accent);
+  --g-wheel-brass: var(--foreground); /* pointer, hub pin and rim lights */
+}

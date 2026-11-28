@@ -1,0 +1,411 @@
+/* Stellar Rush Cosmic Space Animations */
+
+@keyframes stellarStarTwinkle {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+.g-stellar-star {
+  animation: stellarStarTwinkle 3s ease-in-out infinite;
+}
+
+@keyframes stellarBob {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(1deg);
+  }
+}
+
+.g-stellar-bob {
+  animation: stellarBob 2.6s ease-in-out infinite;
+}
+
+@keyframes stellarIndicatorBob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.g-stellar-indicator {
+  animation: stellarIndicatorBob 1.4s ease-in-out infinite;
+}
+
+@keyframes stellarFlameFlicker {
+  0%, 100% {
+    transform: scaleY(1) scaleX(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scaleY(1.22) scaleX(0.92);
+    opacity: 1;
+  }
+}
+
+.g-stellar-flame {
+  animation: stellarFlameFlicker 0.12s ease-in-out infinite alternate;
+}
+
+@keyframes stellarPlanetAura {
+  0%, 100% {
+    box-shadow: 0 0 15px rgba(6, 182, 212, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 25px rgba(6, 182, 212, 0.55);
+  }
+}
+
+.g-stellar-aura {
+  animation: stellarPlanetAura 2s ease-in-out infinite;
+}
+
+@keyframes stellarScreenShake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-4px, 3px); }
+  40% { transform: translate(4px, -3px); }
+  60% { transform: translate(-3px, -2px); }
+  80% { transform: translate(2px, 3px); }
+}
+
+.g-stellar-shake {
+  animation: stellarScreenShake 0.4s ease-in-out;
+}
+
+/* Continuous Falling Meteor / Asteroid Stream (GPU Compositor Accelerated) */
+@keyframes stellarAsteroidFallA {
+  0% {
+    transform: translate3d(0, -80px, 0) rotate(15deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(140px, 480px, 0) rotate(75deg);
+    opacity: 0;
+  }
+}
+
+@keyframes stellarAsteroidFallB {
+  0% {
+    transform: translate3d(0, -90px, 0) rotate(-10deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.75;
+  }
+  82% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(110px, 490px, 0) rotate(55deg);
+    opacity: 0;
+  }
+}
+
+@keyframes stellarAsteroidFallC {
+  0% {
+    transform: translate3d(0, -70px, 0) rotate(25deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(160px, 470px, 0) rotate(90deg);
+    opacity: 0;
+  }
+}
+
+.g-stellar-meteor-1 {
+  animation: stellarAsteroidFallA 4.2s linear infinite;
+}
+
+.g-stellar-meteor-2 {
+  animation: stellarAsteroidFallB 5.8s linear infinite;
+  animation-delay: 2.1s;
+}
+
+.g-stellar-meteor-3 {
+  animation: stellarAsteroidFallC 4.9s linear infinite;
+  animation-delay: 3.5s;
+}
+
+.g-stellar-meteor-fast-1 {
+  animation: stellarAsteroidFallA 2.2s linear infinite;
+}
+
+.g-stellar-meteor-fast-2 {
+  animation: stellarAsteroidFallB 2.7s linear infinite;
+  animation-delay: 1.0s;
+}
+
+.g-stellar-meteor-fast-3 {
+  animation: stellarAsteroidFallC 2.4s linear infinite;
+  animation-delay: 1.6s;
+}
+
+/* Incoming Asteroid Smash Impact (Flying in from top-right) */
+@keyframes stellarSmashIncoming {
+  0% {
+    transform: translate3d(240px, -240px, 0) scale(1.6) rotate(60deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  85% {
+    transform: translate3d(8px, -8px, 0) scale(1.05) rotate(15deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.95) rotate(0deg);
+    opacity: 0;
+  }
+}
+
+.g-stellar-smash-asteroid {
+  animation: stellarSmashIncoming 0.45s cubic-bezier(0.12, 0.8, 0.32, 1) forwards;
+}
+
+/* Broken Helmet Shards Scattering Outwards */
+@keyframes stellarShardBurst1 {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(32px, -36px) rotate(120deg); opacity: 0; }
+}
+@keyframes stellarShardBurst2 {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(16px, -44px) rotate(-85deg); opacity: 0; }
+}
+@keyframes stellarShardBurst3 {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(38px, 12px) rotate(95deg); opacity: 0; }
+}
+@keyframes stellarShardBurst4 {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(24px, 34px) rotate(-110deg); opacity: 0; }
+}
+@keyframes stellarShardBurst5 {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(-28px, -28px) rotate(140deg); opacity: 0; }
+}
+
+.g-stellar-shard-1 { animation: stellarShardBurst1 0.8s ease-out forwards; }
+.g-stellar-shard-2 { animation: stellarShardBurst2 0.85s ease-out forwards; }
+.g-stellar-shard-3 { animation: stellarShardBurst3 0.75s ease-out forwards; }
+.g-stellar-shard-4 { animation: stellarShardBurst4 0.9s ease-out forwards; }
+.g-stellar-shard-5 { animation: stellarShardBurst5 0.8s ease-out forwards; }
+
+/* Smoke billowing up from wreckage */
+@keyframes stellarSmokePuff1 {
+  0% { transform: translate(0, 0) scale(0.8); opacity: 0.8; }
+  50% { transform: translate(-6px, -14px) scale(1.3); opacity: 0.6; }
+  100% { transform: translate(-12px, -28px) scale(1.6); opacity: 0.1; }
+}
+@keyframes stellarSmokePuff2 {
+  0% { transform: translate(0, 0) scale(0.7); opacity: 0.7; }
+  50% { transform: translate(8px, -16px) scale(1.2); opacity: 0.55; }
+  100% { transform: translate(14px, -32px) scale(1.5); opacity: 0.1; }
+}
+
+.g-stellar-smoke-1 {
+  animation: stellarSmokePuff1 1.8s ease-out infinite;
+}
+.g-stellar-smoke-2 {
+  animation: stellarSmokePuff2 2.1s ease-out infinite 0.4s;
+}
+
+/* Floating rocket pieces */
+@keyframes stellarDebrisFloat {
+  0%, 100% { transform: translate(78px, 54px) rotate(32deg); }
+  50% { transform: translate(82px, 50px) rotate(36deg); }
+}
+.g-stellar-debris-float {
+  animation: stellarDebrisFloat 3s ease-in-out infinite;
+}
+
+@keyframes stellarDebrisDrift {
+  0%, 100% { transform: translate(90px, 26px) rotate(65deg); }
+  50% { transform: translate(94px, 22px) rotate(70deg); }
+}
+.g-stellar-debris-drift {
+  animation: stellarDebrisDrift 3.4s ease-in-out infinite;
+}
+
+/* Green Flag Fluttering Wave on Conquered Planets */
+@keyframes stellarFlagFlutter {
+  0%, 100% {
+    transform: rotate(0deg) skewY(0deg);
+  }
+  50% {
+    transform: rotate(-3deg) skewY(-3deg) scaleX(0.96);
+  }
+}
+
+.g-stellar-flag {
+  transform-origin: 10px 36px;
+  animation: stellarFlagFlutter 2.2s ease-in-out infinite;
+}
+
+/* Victory Base Station Lighting & Celebration Animations */
+@keyframes stellarWindowGlow {
+  0%, 100% {
+    filter: drop-shadow(0 0 6px rgba(16, 185, 129, 0.9)) drop-shadow(0 0 14px rgba(6, 182, 212, 0.7));
+    opacity: 0.92;
+  }
+  50% {
+    filter: drop-shadow(0 0 12px rgba(52, 211, 153, 1)) drop-shadow(0 0 24px rgba(34, 211, 238, 0.9));
+    opacity: 1;
+  }
+}
+
+.g-stellar-window-glow {
+  animation: stellarWindowGlow 1.8s ease-in-out infinite;
+}
+
+@keyframes stellarRunwayChase1 {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.35);
+    filter: drop-shadow(0 0 8px #10b981);
+  }
+}
+
+@keyframes stellarRunwayChase2 {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1.35);
+    filter: drop-shadow(0 0 8px #22d3ee);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+}
+
+.g-stellar-light-1 {
+  animation: stellarRunwayChase1 1.2s ease-in-out infinite;
+}
+
+.g-stellar-light-2 {
+  animation: stellarRunwayChase2 1.2s ease-in-out infinite;
+}
+
+@keyframes stellarSearchlightSweep1 {
+  0%, 100% {
+    transform: rotate(-10deg);
+    opacity: 0.2;
+  }
+  50% {
+    transform: rotate(14deg);
+    opacity: 0.42;
+  }
+}
+
+@keyframes stellarSearchlightSweep2 {
+  0%, 100% {
+    transform: rotate(12deg);
+    opacity: 0.25;
+  }
+  50% {
+    transform: rotate(-12deg);
+    opacity: 0.48;
+  }
+}
+
+.g-stellar-beam-1 {
+  transform-origin: bottom center;
+  animation: stellarSearchlightSweep1 4.2s ease-in-out infinite;
+}
+
+.g-stellar-beam-2 {
+  transform-origin: bottom center;
+  animation: stellarSearchlightSweep2 4.8s ease-in-out infinite;
+}
+
+@keyframes stellarSparkleFloat {
+  0% {
+    transform: translateY(0) scale(0.6);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-44px) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.g-stellar-sparkle-1 {
+  animation: stellarSparkleFloat 2.2s ease-out infinite;
+}
+
+.g-stellar-sparkle-2 {
+  animation: stellarSparkleFloat 2.6s ease-out infinite 0.5s;
+}
+
+.g-stellar-sparkle-3 {
+  animation: stellarSparkleFloat 2.4s ease-out infinite 1.1s;
+}
+
+.g-stellar-sparkle-4 {
+  animation: stellarSparkleFloat 2.8s ease-out infinite 1.7s;
+}
+
+
+
+/* Orbit Track Dots Scrollbar: spans full card width from edge to edge */
+.g-stellar-dots-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) rgba(255, 255, 255, 0.06);
+}
+
+.g-stellar-dots-scroll::-webkit-scrollbar {
+  height: 5px;
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.g-stellar-dots-scroll::-webkit-scrollbar-button {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.g-stellar-dots-scroll::-webkit-scrollbar-track {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.g-stellar-dots-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.25);
+  border-radius: 9999px;
+}
+
+.g-stellar-dots-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.45);
+}

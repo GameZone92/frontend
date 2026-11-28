@@ -1,0 +1,111 @@
+/*
+ * Bars skin hooks: the board tray and tiles, driven by skin variables.
+ * Reproduces the 3D depth tray and tile look from Mines and Keno.
+ */
+.g-bars-tray {
+  border-radius: 18px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/* 3D Tile Container with responsive aspect ratio: taller on mobile for clear text */
+.g-bar-tile-box {
+  aspect-ratio: 1.35 / 1;
+  perspective: 1000px;
+}
+
+@container game (min-width: 592px) {
+  .g-bar-tile-box {
+    aspect-ratio: 1.9 / 1;
+  }
+}
+
+/* =========================================================================
+ * 3D Push-Button Bar Tiles (Gold Bullion Ingot Look)
+ * Exactly TWO solid colors per tab: upper face + lower bevel
+ * ========================================================================= */
+.g-bar-button {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  user-select: none;
+  cursor: pointer;
+  transform: translateY(0px);
+  transition: transform 0.1s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.1s cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 0.1s ease,
+    border-color 0.1s ease;
+  overflow: hidden;
+}
+
+/* Unselected Tile: Upper #323738, Lower #42494a */
+.g-bar-button-unselected {
+  background-color: #323738;
+  box-shadow: 0 5px #42494a;
+}
+
+.g-bar-button-unselected:hover {
+  filter: brightness(1.08);
+}
+
+.g-bar-button-unselected:active {
+  transform: translateY(4px) !important;
+  box-shadow: 0 1px #42494a !important;
+}
+
+/* Selected Tile: Upper var(--g-success), Lower #008b01 */
+.g-bar-button-selected {
+  background-color: var(--g-success);
+  box-shadow: 0 5px #008b01;
+}
+
+.g-bar-button-selected:hover {
+  filter: brightness(1.06);
+}
+
+.g-bar-button-selected:active {
+  transform: translateY(4px) !important;
+  box-shadow: 0 1px #008b01 !important;
+}
+
+/* Revealed Faces */
+.g-bar-revealed-win {
+  background: linear-gradient(180deg, #15271e 0%, #0c1812 100%);
+  border: 2px solid var(--g-success);
+}
+
+.g-bar-revealed-unselected {
+  background: rgba(14, 21, 31, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.65);
+  opacity: 0.45;
+}
+
+.g-bar-revealed-loss {
+  background: linear-gradient(180deg, #241719 0%, #190e10 100%);
+  border: 2px solid color-mix(in srgb, var(--g-danger) 50%, transparent);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+/* =========================================================================
+ * Multiplier Track
+ * ========================================================================= */
+.g-bars-multiplier-track {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+
+@media (max-width: 640px) {
+  .g-bars-multiplier-track {
+    scrollbar-width: none;
+  }
+
+  .g-bars-multiplier-track::-webkit-scrollbar {
+    display: none;
+  }
+}

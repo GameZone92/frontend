@@ -1,0 +1,70 @@
+/*
+ * Rock Paper Scissors materials. Colours come from the --g-rps-* tokens listed
+ * in RPS_SKIN_HOOKS (theme.ts), each falling back to the shared palette, and
+ * depth follows the shared dials (--g-shadow, --g-light, --g-outline-*).
+ */
+
+/* Hand drawing: two tones plus a crease, per side. */
+.g-rps-hand {
+  --hand-hi: var(--g-rps-player-hi, var(--g-gold));
+  --hand-lo: var(
+    --g-rps-player-lo,
+    color-mix(in oklab, var(--g-gold) 62%, var(--g-danger))
+  );
+}
+.g-rps-hand[data-side='opponent'] {
+  --hand-hi: var(--g-rps-opponent-hi, var(--g-fg));
+  --hand-lo: var(--g-rps-opponent-lo, var(--g-muted));
+}
+.g-rps-hand-hi {
+  fill: var(--hand-hi);
+}
+.g-rps-hand-lo {
+  fill: var(--hand-lo);
+}
+.g-rps-hand-ink {
+  fill: var(
+    --g-rps-hand-ink,
+    color-mix(in oklab, var(--g-surface-2) 70%, black)
+  );
+}
+
+/* Face of a hand card. `--ring` is set per outcome (none while undecided). */
+.g-rps-card {
+  --ring: transparent;
+  background-color: var(--g-rps-card, var(--g-surface-2));
+  background-image: var(--g-tex-tile, none);
+  background-size: var(--g-tex-tile-size, auto);
+  box-shadow:
+    inset 0 0 0 3px var(--ring),
+    inset 0 1px 0 oklch(1 0 0 / calc(0.08 * var(--g-light))),
+    0 4px 10px oklch(0 0 0 / calc(0.35 * var(--g-shadow))),
+    0 0 0 var(--g-outline-w) var(--g-outline-c);
+  transition: box-shadow 0.2s ease;
+}
+.g-rps-card[data-outcome='win'] {
+  --ring: var(--g-success);
+}
+.g-rps-card[data-outcome='draw'] {
+  --ring: var(--g-gold);
+}
+.g-rps-card[data-outcome='loss'] {
+  --ring: var(--g-danger);
+}
+
+/* Empty card slot (before the run, after it ends). */
+.g-rps-slot {
+  border: 2px dashed color-mix(in oklab, var(--g-border) 80%, transparent);
+  background-color: color-mix(in oklab, var(--g-bg) 20%, transparent);
+}
+
+/* Tray the move buttons sit in. */
+.g-rps-tray {
+  background-color: color-mix(in oklab, var(--g-bg) 30%, transparent);
+  background-image: var(--g-tex-surface, none);
+  background-size: var(--g-tex-surface-size, auto);
+  box-shadow:
+    inset 0 4px 10px oklch(0 0 0 / calc(0.45 * var(--g-shadow))),
+    0 1px 0 oklch(1 0 0 / calc(0.06 * var(--g-light))),
+    0 0 0 var(--g-outline-w) var(--g-outline-c);
+}

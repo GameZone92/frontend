@@ -1,0 +1,119 @@
+/* Twist Game Skin and Animations */
+
+.g-twist-stage-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+  user-select: none;
+}
+
+/* Center Disc Rotating Animation */
+@keyframes twist-disc-spin {
+  0% {
+    transform: rotate(0deg) scale(0.96);
+    filter: blur(1.5px);
+  }
+  60% {
+    transform: rotate(720deg) scale(1.05);
+    filter: blur(2px);
+  }
+  85% {
+    transform: rotate(1080deg) scale(0.98);
+    filter: blur(0.5px);
+  }
+  100% {
+    transform: rotate(1080deg) scale(1);
+    filter: blur(0px);
+  }
+}
+
+.g-twist-disc-spinning {
+  animation: twist-disc-spin 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Skull Strike Shake */
+@keyframes twist-skull-shake {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  15% { transform: translate(-6px, 4px) scale(1.02); }
+  30% { transform: translate(6px, -4px) scale(0.98); }
+  45% { transform: translate(-4px, -3px) scale(1.01); }
+  60% { transform: translate(4px, 3px) scale(0.99); }
+  75% { transform: translate(-2px, 1px) scale(1); }
+}
+
+.g-twist-shake {
+  animation: twist-skull-shake 0.45s ease-in-out;
+}
+
+/* Impact Ripple Pulse */
+@keyframes twist-impact-pulse {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.g-twist-impact {
+  animation: twist-impact-pulse 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Arc Glow Filters */
+.g-twist-glow-water {
+  filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.75)) drop-shadow(0 0 20px rgba(0, 240, 255, 0.4));
+}
+
+.g-twist-glow-earth {
+  filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.75)) drop-shadow(0 0 20px rgba(16, 185, 129, 0.4));
+}
+
+.g-twist-glow-fire {
+  filter: drop-shadow(0 0 10px rgba(255, 42, 109, 0.75)) drop-shadow(0 0 20px rgba(255, 42, 109, 0.4));
+}
+
+/* Cashout Button Glow */
+.g-twist-cashout-btn {
+  background: linear-gradient(180deg, #facc15 0%, #eab308 100%);
+  color: #0f172a;
+  box-shadow: 0 0 20px rgba(250, 204, 21, 0.45), 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+  transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.g-twist-cashout-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #fde047 0%, #facc15 100%);
+  box-shadow: 0 0 25px rgba(250, 204, 21, 0.65), 0 6px 12px -2px rgba(0, 0, 0, 0.4);
+  transform: translateY(-1px);
+}
+
+.g-twist-cashout-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.35);
+}
+
+/* Play / Spin Circular Button */
+.g-twist-play-btn {
+  background: radial-gradient(circle at 35% 35%, #4ade80 0%, #22c55e 65%, #15803d 100%);
+  box-shadow: 0 0 20px rgba(34, 197, 94, 0.5), inset 0 2px 4px rgba(255, 255, 255, 0.3);
+  transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.g-twist-play-btn:hover:not(:disabled) {
+  background: radial-gradient(circle at 35% 35%, #86efac 0%, #4ade80 65%, #16a34a 100%);
+  box-shadow: 0 0 28px rgba(34, 197, 94, 0.7), inset 0 2px 4px rgba(255, 255, 255, 0.4);
+  transform: scale(1.03);
+}
+
+.g-twist-play-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+

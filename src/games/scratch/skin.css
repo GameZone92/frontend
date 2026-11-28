@@ -1,0 +1,70 @@
+/* The printed card: accent paper with a visible thickness. */
+.g-scratch-card {
+  background-size:
+    var(--g-tex-surface-size, auto),
+    100% 100%,
+    100% 100%;
+  background-repeat: repeat, no-repeat, no-repeat;
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / calc(0.4 * var(--g-light))),
+    inset 0 0 0 1px oklch(1 0 0 / calc(0.14 * var(--g-light))),
+    inset 0 0 0 4px oklch(0 0 0 / calc(0.12 * var(--g-light))),
+    0 calc(8px * var(--g-edge-scale)) 0
+      color-mix(in oklab, var(--g-accent) 38%, black),
+    0 calc(12px * var(--g-edge-scale)) 0
+      color-mix(in oklab, var(--g-accent) 22%, black),
+    0 0 0 var(--g-outline-w) var(--g-outline-c);
+}
+
+/* Printed title and the revealed counter. */
+.g-scratch-title {
+  text-shadow: 0 calc(2px * var(--g-edge-scale)) 0
+    oklch(0 0 0 / calc(0.45 * var(--g-shadow)));
+  -webkit-text-stroke: var(--g-text-stroke-w) var(--g-text-stroke-c);
+  paint-order: stroke fill;
+}
+.g-scratch-pill {
+  background: var(--g-scratch-pill, oklch(0 0 0 / 0.35));
+  box-shadow:
+    inset 0 2px 3px oklch(0 0 0 / calc(0.5 * var(--g-shadow))),
+    0 0 0 var(--g-outline-w-sm) var(--g-outline-c);
+}
+
+/* Foil cover: dark theme card surface matching platform design tokens */
+.g-scratch-foil {
+  background: var(--g-surface-2);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  text-shadow: none;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.group:hover .g-scratch-foil,
+.g-scratch-foil:hover {
+  background: var(--g-surface-3);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.g-scratch-foil-bevel {
+  display: none;
+}
+
+/* Printed symbol on a revealed panel: keep full vibrant tone on dark tiles. */
+.g-scratch-symbol {
+  color: color-mix(
+    in oklab,
+    currentColor var(--g-scratch-symbol-shade, 100%),
+    black
+  );
+  filter: var(
+    --g-scratch-symbol-filter,
+    none
+  );
+}
+
+/* Cartoon palette for the card (the lead may move this into the skin file). */

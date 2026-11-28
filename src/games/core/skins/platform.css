@@ -1,0 +1,223 @@
+/*
+ * Skin: platform.
+ * The default 3D ("depth") look, painted only with the platform design system
+ * (the `:root` tokens in src/index.css), so the games read as part of the site:
+ * graphite-teal surfaces, the violet primary, its paper / ink pair for cards
+ * and dice, its surface sheen and overlay shadow.
+ * Activate with <html data-g-skin="platform"> (or ?skin=platform in dev).
+ *
+ * Reduced palette: on the board every game uses the brand violet (--primary,
+ * --violet-light for a second step) and the neutral surfaces (--secondary,
+ * --accent, --muted-foreground). Wins are violet, losses are grey; there is no
+ * red / green / gold / blue on the board. The outer panels (controls, footer,
+ * history, dialogs) keep the platform's semantic colours: the remap is scoped to
+ * `.g-stage` at the end of this file.
+ *
+ * Colour rule (keep it when editing this file):
+ *  - every colour is a platform token, or a color-mix() of platform tokens
+ *    (with each other or with `transparent`), exactly as src/index.css derives
+ *    its own tints. No hex, rgb() or oklch() literals here.
+ *  - light and shadow stay what they are on the platform: the depth kit's
+ *    black / white at an alpha, scaled by the dials below (the same recipe as
+ *    the platform's --shadow-overlay and --surface-sheen).
+ * The skin depends on the platform tokens, so it is meant for this host only.
+ *
+ * No art is registered: the built-in 3D art is kept and recoloured through its
+ * tokens. Variables not set here keep their default (see ./_template.css).
+ */
+[data-g-skin='platform'] {
+  /* ---------------------------------------------------------------- palette */
+  --g-bg: var(--background);
+  --g-stage: var(--background);
+  --g-surface: var(--card);
+  --g-surface-2: var(--secondary);
+  --g-surface-3: var(--accent);
+  --g-input: var(--secondary); /* the platform field: bg-secondary + border-border */
+  --g-border: var(--border);
+  --g-fg: var(--foreground);
+  --g-muted: var(--muted-foreground);
+  --g-primary: var(--primary);
+  --g-primary-hover: var(--primary-hover);
+  --g-primary-fg: var(--foreground);
+  --g-success: var(--success);
+  --g-success-fg: var(--background);
+  --g-danger: var(--destructive);
+  --g-gold: var(--gold);
+  --g-gold-fg: var(--background);
+  --g-info: var(--info);
+  --g-violet: var(--violet-light);
+  --g-pink: var(--primary);
+  /* one accent for every game (slider fills, highlights, scenes): the brand primary */
+  --g-accent-override: var(--primary);
+
+  /* ------------------------------------------------------- type & geometry */
+  --g-font-heading: var(--font-heading);
+  --g-font-body: var(--font-body);
+  --g-radius: var(--radius);
+
+  /* ------------------------------------------- depth: the 3D look, calmer */
+  --g-gloss: 0.6;
+  --g-glow: 0.7;
+  --g-tile-hi: 14%;
+  --g-tile-lo: 8%;
+  --g-bd-grid: 0.5;
+
+  /* ---------------------------------------------------------------- panels */
+  --g-tex-surface: var(--surface-sheen); /* top-lit sheen of every platform panel */
+  --g-plate-shadow: var(--surface-edge);
+  --g-modal-shadow: var(--shadow-overlay);
+  --g-glass-bg: color-mix(in oklab, var(--card) 72%, transparent);
+  --g-glass-border: var(--border);
+
+  /* ------------------------------------------- scenes and shared 3D pieces */
+  --g-scene-hi: var(--card);
+  --g-scene-mid: var(--background);
+  --g-scene-lo: var(--background);
+  --g-chip-stripe: var(--foreground);
+  --g-die: var(--paper);
+  --g-pip-hi: var(--accent);
+  --g-pip-lo: var(--ink);
+  --g-bomb-hi: var(--accent);
+  --g-bomb: var(--background);
+  --g-bomb-lo: var(--ink);
+  --g-bomb-cap: var(--secondary);
+  --g-bomb-fuse: var(--muted-foreground);
+
+  /* -------------------------------- playing cards (blackjack, baccarat …) */
+  --g-card-paper: var(--paper);
+  --g-card-ink: var(--ink);
+  --g-card-edge: var(--muted-foreground);
+  --g-card-back-shade: var(--background);
+  --g-card-font: var(--font-heading);
+
+  /* ---- per-game tokens (kept here so game folders hold no skin code) ---- */
+  /* coinflip: the coin is --g-gold, i.e. --violet-light on the board; violet inks */
+  --g-coinflip-ink: var(--primary-hover);
+  --g-coinflip-emblem: var(--primary);
+  --g-coinflip-emboss-hi: var(--foreground);
+  --g-coinflip-emboss-lo: var(--primary-hover);
+  --g-coinflip-win: var(--primary);
+  --g-coinflip-loss: var(--accent);
+
+  /* crash: violet curve ramp, grey after the crash */
+  --g-crash-curve-idle: var(--muted-foreground);
+  --g-crash-curve-low: var(--violet-light);
+  --g-crash-curve-mid: var(--primary);
+  --g-crash-curve-high: color-mix(in oklab, var(--primary) 60%, var(--foreground));
+  --g-crash-curve-crashed: var(--muted-foreground);
+
+  /* dice / limbo: the target handle */
+  --g-dice-handle: color-mix(in oklab, var(--foreground) 50%, var(--muted-foreground));
+  --g-dice-handle-hi: var(--foreground);
+  --g-dice-handle-lo: var(--muted-foreground);
+  --g-limbo-handle: color-mix(in oklab, var(--foreground) 50%, var(--muted-foreground));
+  --g-limbo-handle-hi: var(--foreground);
+  --g-limbo-handle-lo: var(--muted-foreground);
+
+  /* double: red = primary, black = the dark surface, the rare green = light violet
+     (set here, not under .g-stage, so the pick buttons in the controls match the tiles) */
+  --g-double-red: var(--primary);
+  --g-double-red-fg: var(--foreground);
+  --g-double-black: var(--background);
+  --g-double-black-fg: var(--foreground);
+  --g-double-green: var(--violet-light);
+  --g-double-green-fg: var(--background);
+
+  /* keno / mines / tower: hits and safe tiles violet, misses and mines grey */
+  --g-keno-hit: var(--primary);
+  --g-keno-drawn: var(--violet-light);
+  --g-keno-miss: var(--muted-foreground);
+  --g-mines-safe: var(--primary);
+  --g-mines-danger: var(--muted-foreground);
+  --g-mines-glow: color-mix(in oklab, var(--primary) 60%, transparent);
+  --g-tower-safe: var(--primary);
+  --g-tower-danger: var(--muted-foreground);
+
+  /* plinko (canvas; every value must resolve to a colour the canvas can parse) */
+  --g-plinko-board: transparent;
+  --g-plinko-board-bottom: transparent;
+  --g-plinko-rim: transparent;
+  --g-plinko-rail: transparent;
+  --g-plinko-rail-dark: transparent;
+  --g-plinko-slab: transparent;
+  --g-plinko-peg: color-mix(in oklab, var(--foreground) 55%, var(--muted-foreground));
+  --g-plinko-peg-highlight: var(--foreground);
+  --g-plinko-peg-shade: color-mix(in oklab, var(--muted-foreground) 60%, var(--accent));
+  /* buckets climb from the grey surface to violet as the payout grows */
+  --g-plinko-slot-low: var(--secondary);
+  --g-plinko-slot-low-text: var(--muted-foreground);
+  --g-plinko-slot-mid: color-mix(in oklab, var(--primary) 45%, var(--secondary));
+  --g-plinko-slot-mid-text: var(--foreground);
+  --g-plinko-slot-high: var(--primary);
+  --g-plinko-slot-high-text: var(--foreground);
+  --g-plinko-slot-mega: var(--violet-light);
+  --g-plinko-slot-mega-text: var(--background);
+  --g-plinko-slot-pulse: var(--foreground);
+  --g-plinko-ball: var(--violet-light);
+  --g-plinko-ball-light: var(--foreground);
+  --g-plinko-ball-dark: var(--primary);
+  --g-plinko-ball-glow: color-mix(in oklab, var(--primary) 70%, transparent);
+  --g-plinko-ball-trail: var(--primary);
+  --g-plinko-outline: var(--background);
+  --g-plinko-font: var(--font-body);
+
+  /* scratch: panels and foil */
+  --g-scratch-cell: var(--muted-foreground);
+  --g-scratch-paper: var(--paper);
+  --g-scratch-ink: var(--ink);
+  --g-scratch-foil: var(--muted-foreground);
+  --g-scratch-foil-hi: var(--foreground);
+  --g-scratch-foil-lo: color-mix(in oklab, var(--muted-foreground) 70%, var(--accent));
+  --g-scratch-foil-ink: var(--accent);
+
+  /* wheel: the steel hardware becomes the platform's surface ladder */
+  --g-wheel-interior-a: var(--card);
+  --g-wheel-interior-b: var(--background);
+  --g-wheel-hub-base-a: var(--secondary);
+  --g-wheel-hub-base-b: var(--background);
+  --g-wheel-hub-dome-a: var(--muted-foreground);
+  --g-wheel-hub-dome-b: var(--accent);
+  --g-wheel-hub-dome-c: var(--background);
+  --g-wheel-rim-a: var(--muted-foreground);
+  --g-wheel-rim-b: var(--secondary);
+  --g-wheel-rim-c: var(--background);
+  --g-wheel-rim-d: var(--accent);
+  --g-wheel-side-a: var(--secondary);
+  --g-wheel-side-b: var(--background);
+  --g-wheel-under: var(--background);
+  --g-wheel-well: var(--background);
+  --g-wheel-hub-shadow: var(--background);
+  /* slices: 0x grey, then darker violet to light violet as the payout grows */
+  --g-wheel-slice-zero-a: var(--accent);
+  --g-wheel-slice-zero-b: var(--secondary);
+  --g-wheel-slice-low-a: color-mix(in oklab, var(--primary) 45%, var(--secondary));
+  --g-wheel-slice-low-b: color-mix(in oklab, var(--primary) 35%, var(--secondary));
+  --g-wheel-slice-mid-a: var(--primary);
+  --g-wheel-slice-mid-b: var(--primary-hover);
+  --g-wheel-slice-deep-mid: var(--primary-hover);
+  --g-wheel-slice-high-a: var(--violet-light);
+  --g-wheel-slice-high-b: color-mix(in oklab, var(--violet-light) 80%, var(--primary));
+  --g-wheel-slice-mega-a: var(--foreground);
+  --g-wheel-slice-mega-b: color-mix(in oklab, var(--foreground) 80%, var(--violet-light));
+  --g-wheel-brass: var(--violet-light);
+
+  /* playing cards: red suits print in the brand violet (black suits stay --ink) */
+  --g-card-red: var(--primary);
+}
+
+/* ---------------------------------------------------------------------------
+ * Board-only palette. Inside the stage, every semantic colour collapses onto
+ * the brand violet and the neutral surfaces, so shared parts (gems, chips,
+ * coins, zones, status pills, result toasts …) follow without per-game tokens.
+ * The outer panels are outside .g-stage and keep the platform colours.
+ * ------------------------------------------------------------------------- */
+[data-g-skin='platform'] .g-stage {
+  --g-success: var(--primary); /* wins, safe picks, win zones */
+  --g-success-fg: var(--foreground);
+  --g-danger: var(--muted-foreground); /* losses, busts, lose zones */
+  --g-gold: var(--violet-light); /* top tiers, coins, pointers */
+  --g-gold-fg: var(--background);
+  --g-info: var(--violet-light);
+  --g-violet: var(--violet-light);
+  --g-pink: var(--primary);
+}

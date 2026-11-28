@@ -1,0 +1,499 @@
+/*
+ * Fish Prawn Crab: the stage's materials. Colors are --g-* tokens or mixes of
+ * them; shadows and gloss go through the depth dials, which the stage turns on
+ * for itself (the platform's flat default has them at 0).
+ */
+.fpc-stage {
+  --g-shadow: 1;
+  --g-gloss: 1;
+  --g-light: 1;
+  --g-deco-display: block;
+  background:
+    var(--g-tex-stage, none),
+    radial-gradient(110% 70% at 50% -12%, color-mix(in oklab, var(--g-accent) 18%, transparent), transparent 70%),
+    var(--g-stage);
+}
+
+/* ---- symbol shares ------------------------------------------------------ */
+.fpc-shares {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  align-items: center;
+  justify-content: space-around;
+  gap: 4px;
+  padding: 0 6px;
+  border-radius: var(--g-radius);
+  background: color-mix(in oklab, var(--g-bg) 45%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--g-fg) 7%, transparent);
+}
+
+.fpc-share {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 6px;
+  align-items: center;
+  min-width: 0;
+  flex: 0 1 76px;
+}
+
+.fpc-share-num {
+  font-size: var(--g-text-2xs);
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--g-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.fpc-share-bar {
+  display: block;
+  height: 3px;
+  margin-top: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--g-fg) 10%, transparent);
+}
+
+.fpc-share-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.4s ease;
+}
+
+/* ---- groups on the board ------------------------------------------------ */
+.fpc-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 5px 5px;
+  border-radius: var(--g-radius);
+  background: color-mix(in oklab, var(--g-bg) 42%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--g-fg) 6%, transparent);
+}
+
+.fpc-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  height: 27px;
+  padding: 0 2px;
+  font-size: var(--g-text-2xs);
+  line-height: 1;
+  font-weight: 600;
+  white-space: nowrap;
+  color: color-mix(in oklab, var(--g-fg) 72%, transparent);
+}
+
+.fpc-pays {
+  flex-shrink: 0;
+  padding: 3px 5px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--g-gold);
+  background: color-mix(in oklab, var(--g-gold) 14%, transparent);
+}
+
+/* ---- a spot ------------------------------------------------------------- */
+.fpc-spot {
+  position: relative;
+  min-width: 0;
+  transition: opacity 0.25s ease;
+}
+
+.fpc-spot.is-lost {
+  opacity: 0.32;
+}
+
+.fpc-cell {
+  --c1: var(--g-accent);
+  --c2: var(--c1);
+  --glow: 12%;
+  --lift: 0 2px 0 oklch(0 0 0 / calc(0.4 * var(--g-shadow))), 0 5px 9px -3px oklch(0 0 0 / calc(0.45 * var(--g-shadow)));
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  /* Quick taps add to the stake; left to itself a phone would read two of them as a zoom. */
+  touch-action: manipulation;
+  border-radius: calc(var(--g-radius) * 0.85);
+  background:
+    radial-gradient(85% 62% at 50% 24%, color-mix(in oklab, var(--c1) var(--glow), transparent), transparent 78%),
+    radial-gradient(85% 62% at 50% 80%, color-mix(in oklab, var(--c2) var(--glow), transparent), transparent 78%),
+    linear-gradient(180deg, color-mix(in oklab, var(--g-surface-2) 92%, var(--g-fg)), color-mix(in oklab, var(--g-surface-2) 62%, var(--g-bg)));
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / calc(0.1 * var(--g-light))),
+    var(--lift);
+  transition:
+    transform 0.13s ease,
+    box-shadow 0.2s ease;
+}
+
+/* No filters on the icons: with over 100 of them, the roll opening over the board drops most of its frames. */
+.fpc-cell svg {
+  transition: transform 0.16s ease;
+}
+
+.fpc-cell:not([aria-disabled='true']):hover {
+  --glow: 34%;
+  transform: translateY(-1px);
+}
+
+.fpc-cell:not([aria-disabled='true']):hover svg {
+  transform: scale(1.08);
+}
+
+.fpc-cell:not([aria-disabled='true']):active {
+  --lift: 0 0 0 oklch(0 0 0 / 0);
+  transform: translateY(2px);
+}
+
+.fpc-cell[aria-disabled='true'] {
+  cursor: default;
+}
+
+.fpc-cell.is-staked {
+  --glow: 26%;
+  box-shadow:
+    inset 0 0 0 2px var(--g-accent),
+    0 0 14px -3px var(--g-accent),
+    var(--lift);
+}
+
+.fpc-cell.is-paying {
+  --c1: var(--g-success);
+  --glow: 24%;
+  box-shadow:
+    inset 0 0 0 2px var(--g-success),
+    0 0 18px -4px var(--g-success);
+}
+
+/* The pulse, as opacity on its own layer: animating the box-shadow would repaint every frame. */
+.fpc-cell.is-paying::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 18px color-mix(in oklab, var(--g-success) 75%, transparent);
+  pointer-events: none;
+  animation: fpc-paying 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes fpc-paying {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* The stake on a spot, as a button: a click takes the amount back off it. */
+.fpc-chip-button {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  translate: -50% 0;
+  max-width: calc(100% - 4px);
+  border-radius: 999px;
+  touch-action: manipulation;
+  transition: scale 0.12s ease;
+}
+
+/* Easier to hit than the chip itself, but stopping short of the spot's middle: repeated clicks there keep adding. */
+.fpc-chip-button::before {
+  content: '';
+  position: absolute;
+  inset: -2px -7px -3px;
+}
+
+.fpc-chip-button:not([aria-disabled='true']):hover {
+  scale: 1.12;
+}
+
+.fpc-chip-button:not([aria-disabled='true']):active {
+  scale: 0.92;
+}
+
+.fpc-chip-button[aria-disabled='true'] {
+  cursor: default;
+}
+
+/* A chip: round for a short amount, a pill for a long one. */
+.fpc-chip {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  max-width: 100%;
+  height: 19px;
+  padding: 0 4px;
+  overflow: hidden;
+  border: 1.5px dashed oklch(1 0 0 / 0.75);
+  border-radius: 999px;
+  font-size: calc(var(--g-text-2xs) * 0.84);
+  line-height: 1;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--g-primary-fg);
+  background: radial-gradient(circle at 50% 28%, color-mix(in oklab, var(--g-accent) 68%, white), var(--g-accent) 62%, color-mix(in oklab, var(--g-accent) 72%, black));
+  box-shadow: 0 2px 4px oklch(0 0 0 / calc(0.55 * var(--g-shadow)));
+}
+
+.fpc-chip.is-paying {
+  border-color: oklch(0 0 0 / 0.35);
+  color: var(--g-success-fg);
+  background: radial-gradient(circle at 50% 28%, color-mix(in oklab, var(--g-success) 70%, white), var(--g-success) 65%);
+}
+
+/* A color bet's dice. */
+.fpc-pip {
+  display: block;
+  width: 0.78em;
+  height: 0.78em;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 35% 28%, oklch(1 0 0 / calc(0.55 * var(--g-gloss, 0))), transparent 52%),
+    currentColor;
+  box-shadow: 0 1px 3px oklch(0 0 0 / calc(0.5 * var(--g-shadow, 0)));
+}
+
+/* ---- the countdown under the board -------------------------------------- */
+.fpc-time {
+  font-family: var(--g-font-heading);
+  font-size: var(--g-text-xl);
+  line-height: 1;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--g-fg);
+  transition: color 0.2s ease;
+}
+
+.fpc-live {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--g-success);
+  animation: fpc-live 1.4s ease-out infinite;
+}
+
+.fpc-timer {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--g-fg) 8%, transparent);
+}
+
+.fpc-timer > div {
+  height: 100%;
+  border-radius: inherit;
+  transform-origin: left;
+  background: linear-gradient(90deg, var(--g-accent), var(--g-violet));
+}
+
+.is-urgent .fpc-time {
+  color: var(--g-danger);
+}
+
+.is-urgent .fpc-live {
+  background: var(--g-danger);
+}
+
+.is-urgent .fpc-timer > div {
+  background: linear-gradient(90deg, var(--g-danger), var(--g-gold));
+}
+
+@keyframes fpc-live {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklab, currentColor 0%, var(--g-success) 60%);
+  }
+  to {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+
+/* What the round paid: over the dice, then beside the countdown. */
+.fpc-tally {
+  --tone: var(--g-border);
+  --tone-fg: color-mix(in oklab, var(--g-fg) 82%, transparent);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 12px;
+  border: 1.5px solid var(--tone);
+  border-radius: 999px;
+  white-space: nowrap;
+  color: var(--tone-fg);
+  background: color-mix(in oklab, var(--g-surface) 92%, var(--tone));
+}
+
+.fpc-tally.is-win {
+  --tone: color-mix(in oklab, var(--g-success) 70%, transparent);
+  --tone-fg: var(--g-success);
+}
+
+.fpc-tally.is-loss {
+  --tone: color-mix(in oklab, var(--g-danger) 60%, transparent);
+  --tone-fg: var(--g-danger);
+}
+
+.fpc-tally-label {
+  font-size: var(--g-text-2xs);
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.fpc-tally-value {
+  font-family: var(--g-font-heading);
+  font-size: var(--g-text-sm);
+  line-height: 1.2;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- the roll, in the middle of the stage ------------------------------- */
+.fpc-overlay {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s ease,
+    visibility 0s linear 0.3s;
+}
+
+.fpc-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.2s ease;
+}
+
+.fpc-scrim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklab, var(--g-bg) 86%, transparent);
+}
+
+.fpc-roll {
+  --s: 0.94;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  grid-template-rows: 66px auto 66px;
+  row-gap: 16px;
+  justify-items: center;
+  width: min(100%, 560px);
+  transform: translate(-50%, -50%) scale(var(--s));
+  transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.is-open > .fpc-roll {
+  --s: 1;
+}
+
+/* The pool of light the dice land in. */
+.fpc-roll::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 118%;
+  aspect-ratio: 2.1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--g-accent) 46%, transparent), color-mix(in oklab, var(--g-accent) 14%, transparent) 62%, transparent);
+  pointer-events: none;
+}
+
+.fpc-call {
+  position: relative;
+  align-self: end;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-family: var(--g-font-heading);
+  font-size: var(--g-text-xs);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--g-fg);
+  background: color-mix(in oklab, var(--g-accent) 34%, var(--g-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--g-accent) 70%, transparent);
+  transition: opacity 0.2s ease;
+}
+
+/* Spaced by the die's size (--fpc-die): a die's turned side shows beyond its own width. */
+.fpc-dice {
+  grid-row: 2;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: calc(var(--fpc-die) * 0.36);
+}
+
+.fpc-roll-result {
+  grid-row: 3;
+  position: relative;
+  align-self: start;
+}
+
+.fpc-roll-result .fpc-tally {
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 7px 22px 8px;
+  border-width: 2px;
+  border-radius: var(--g-radius-lg);
+  background: color-mix(in oklab, var(--g-surface) 94%, var(--tone));
+  box-shadow:
+    0 12px 28px oklch(0 0 0 / calc(0.5 * var(--g-shadow))),
+    0 0 30px -8px var(--tone);
+}
+
+.fpc-roll-result .fpc-tally-value {
+  font-size: var(--g-text-2xl);
+}
+
+@container game (width < 592px) {
+  /* Six icons and percentages don't fit side by side on a phone: each icon goes over its percentage. */
+  .fpc-shares {
+    height: 50px;
+    gap: 2px;
+    padding: 0 3px;
+  }
+
+  .fpc-share {
+    flex: 1 1 0;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+
+  .fpc-share > :first-child {
+    grid-row: auto;
+  }
+
+  .fpc-share-bar {
+    width: min(100%, 30px);
+    margin-top: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fpc-cell.is-paying::after,
+  .fpc-live {
+    animation: none;
+  }
+
+  .fpc-roll {
+    transition: none;
+  }
+}

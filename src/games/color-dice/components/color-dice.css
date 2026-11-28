@@ -1,0 +1,163 @@
+/* Against the whole stage (its content area is `static`, see ColorDiceFrame), so the header doesn't move it. */
+.color-dice-container:before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 24px;
+  left: 0;
+  background: url(../../../assets/games/color-dice/assets/images/color-dice-bg.png) no-repeat;
+  background-size: cover;
+  background-position: left bottom;
+}
+
+/*
+ * The box and the board are drawn at their desktop size times --cd-s, set by
+ * ColorDiceStage: 1 on a desktop stage, less on a narrower one. Text and chips
+ * keep their size, so they stay readable.
+ */
+.color-board {
+  flex-shrink: 0;
+  width: calc(425px * var(--cd-s));
+  gap: calc(50px * var(--cd-s));
+}
+
+.color-board-clear {
+  margin-right: calc(70px * var(--cd-s));
+}
+
+.panner-box {
+  position: relative;
+  top: calc(45px * var(--cd-s));
+  width: calc(425px * var(--cd-s));
+  height: calc(270px * var(--cd-s));
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 11;
+}
+
+.panner-box::before {
+  content: "";
+  position: absolute;
+  background: url(../../../assets/games/color-dice/assets/images/panel.png) no-repeat;
+  height: 100%;
+  width: 100%;
+  background-size: cover;
+  top: 0;
+}
+
+.panner-grid {
+  right: calc(16px * var(--cd-s));
+  top: calc(16px * var(--cd-s));
+  max-width: calc(300px * var(--cd-s));
+  gap: calc(14px * var(--cd-s));
+}
+
+.color-tile {
+  width: calc(92px * var(--cd-s));
+  height: calc(92px * var(--cd-s));
+}
+
+.color-dice-first-load-hint {
+  position: relative;
+  isolation: isolate;
+}
+
+.color-dice-first-load-hint::after {
+  content: "";
+  position: absolute;
+  z-index: 20;
+  inset: -4px;
+  border: 3px solid #a855f7;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  animation: color-dice-border-hint 650ms ease-in-out 3;
+}
+
+@keyframes color-dice-border-hint {
+  0%, 100% { opacity: 0; }
+  35%, 65% {
+    opacity: 1;
+    filter: drop-shadow(0 0 7px rgb(168 85 247 / 85%));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .color-dice-first-load-hint::after {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+.color-box {
+  position: relative;
+  flex-shrink: 0;
+  right: calc(25px * var(--cd-s));
+  width: calc(320px * var(--cd-s));
+  height: calc(499px * var(--cd-s));
+}
+
+/* The string lights around the box. */
+.color-box::before {
+  content: "";
+  position: absolute;
+  width: calc(490px * var(--cd-s));
+  height: calc(430px * var(--cd-s));
+  background: url(../../../assets/games/color-dice/assets/images/light_one.png) no-repeat;
+  background-size: contain;
+  z-index: 10;
+  top: calc(-43px * var(--cd-s));
+  left: calc(-79px * var(--cd-s));
+  animation: changeLight 1s steps(1) infinite;
+  pointer-events: none;
+}
+
+.color-box-banner {
+  left: calc(-28px * var(--cd-s));
+  right: calc(-28px * var(--cd-s));
+  top: calc(194px * var(--cd-s));
+}
+
+.color-box-strip {
+  height: calc(44px * var(--cd-s));
+  font-size: max(13px, calc(17px * var(--cd-s)));
+}
+
+@keyframes changeLight {
+  0%, 49.9% {
+    background-image: url(../../../assets/games/color-dice/assets/images/light_one.png);
+  }
+  50%, 100% {
+    background-image: url(../../../assets/games/color-dice/assets/images/light_two.png);
+  }
+}
+
+/* No room for the dock: the box and the board fill the stage, the payouts under the board. */
+.color-dice-fit .color-box {
+  right: 0;
+}
+
+.color-dice-fit .color-board {
+  gap: calc(5px * var(--cd-s));
+}
+
+.color-dice-fit .panner-box {
+  top: 0;
+}
+
+/* Centered on the slate, which sits left of the panel art's middle. */
+.color-board-payouts {
+  align-self: flex-start;
+  display: flex;
+  justify-content: center;
+  width: calc(390px * var(--cd-s));
+  margin-top: 4px;
+}
+
+/* Narrow stage: the box and the board stack, the slate centered. */
+.color-dice-stacked .color-board {
+  position: relative;
+  left: calc(17px * var(--cd-s));
+}

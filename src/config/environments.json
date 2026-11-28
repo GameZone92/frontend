@@ -1,0 +1,32 @@
+{
+  "development": {
+    "frontendUrl": "http://localhost:5173",
+    "backendUrl": "http://localhost:5001",
+    "apiUrl": "http://localhost:5001/api",
+    "socketUrl": "http://localhost:5001",
+    "features": {
+      "debug": true,
+      "enableBots": true
+    }
+  },
+  "staging": {
+    "frontendUrl": "https://staging.winpeer.com",
+    "backendUrl": "https://staging-api.winpeer.com",
+    "apiUrl": "https://staging-api.winpeer.com/api",
+    "socketUrl": "https://staging-api.winpeer.com",
+    "features": {
+      "debug": true,
+      "enableBots": true
+    }
+  },
+  "production": {
+    "frontendUrl": "https://winpeer.com",
+    "backendUrl": "https://api.winpeer.com",
+    "apiUrl": "https://api.winpeer.com/api",
+    "socketUrl": "https://api.winpeer.com",
+    "features": {
+      "debug": false,
+      "enableBots": false
+    }
+  }
+}

@@ -1,0 +1,1967 @@
+/*
+ * Bubble Shooter: the stone shaft, the bubble wall and the croc. Sizes inside
+ * the board are in container units (the board is an inline-size container),
+ * so the whole wall scales with the stage; `--bs-u` (set on the board) is one
+ * pixel of the burst dots' sprite atlas. Colours go through the --g-bs-*
+ * tokens listed in theme.ts.
+ */
+
+.bs-scene {
+  /* Skin tokens (--g-bs-*) come from the game root or a skin; these are the defaults. */
+  --bs-well: var(--g-bs-well, oklch(0.255 0.006 220));
+  --bs-reach: var(--g-bs-reach, oklch(0.97 0.02 120));
+  --bs-gold: var(--g-gold, oklch(0.83 0.16 85));
+  --bs-wall-w: clamp(14px, 12%, 104px);
+  position: relative;
+  width: 100%;
+  /* max-width: 660px; */
+  margin-inline: auto;
+  padding-inline: calc(var(--bs-wall-w) - 6px);
+}
+
+/* The stone walls either side of the shaft. When the croc is angry they turn red, smoothly. */
+.bs-wall {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--bs-wall-w);
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+  transition: filter 0.9s ease;
+}
+
+.bs-wall.is-left {
+  left: 0;
+  object-position: right top;
+}
+
+.bs-wall.is-right {
+  right: 0;
+  object-position: left top;
+}
+
+.bs-scene.is-angry .bs-wall {
+  filter: sepia(1) saturate(4.5) hue-rotate(-38deg) brightness(0.78);
+}
+
+/* Red light off the walls' inner edges, fading in with the anger and pulsing while it lasts. */
+.bs-wall-glow {
+  position: absolute;
+  top: 0;
+  z-index: 4;
+  width: 26%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+  transition: opacity 0.9s ease;
+}
+
+.bs-wall-glow.is-left {
+  left: 0;
+}
+
+.bs-wall-glow.is-right {
+  right: 0;
+}
+
+/* On the stage the scene is static (and so is FrameStage's content, edge to edge), so the walls,
+   their red glow and the dark shaft between them are placed against the whole stage: they run its
+   full height, top to bottom, on both sides, however much room there is round the bubble wall. The
+   shaft takes over the well's background; the well keeps only its contents. */
+.bs-scene.is-stage {
+  position: static;
+  /* Responsive: the widest the bubble wall gets. It is never taller than the screen has room for
+     (it is 8 x 7.15 pitches wide x high), so the bottom row and the croc are always in view; at
+     least 280px, at most 760px. */
+  --bs-board-max: clamp(280px, calc((100svh - 200px) * 1.119), 760px);
+  /* When the bubble wall is held to that size, the walls widen to meet it, so the shaft hugs it. */
+  --bs-wall-w: max(clamp(14px, 12%, 104px), calc((100% - var(--bs-board-max)) / 2 - 10px));
+}
+
+.bs-scene.is-stage .bs-board {
+  max-width: var(--bs-board-max);
+}
+
+/* A narrow game (phones, under the frame's 592px step): thinner walls and less padding, so the
+   bubbles get the room. */
+@container game (width < 592px) {
+  .bs-scene.is-stage {
+    --bs-wall-w: clamp(10px, 7%, 40px);
+  }
+
+  .bs-scene.is-stage .bs-well {
+    padding-inline: 1.5%;
+  }
+}
+
+.bs-scene.is-stage::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--bs-wall-w) - 6px);
+  right: calc(var(--bs-wall-w) - 6px);
+  background:
+    radial-gradient(120% 40% at 50% 0%, oklch(1 0 0 / 0.05), transparent 70%),
+    var(--bs-well);
+  box-shadow:
+    inset 10px 0 18px -10px oklch(0 0 0 / 0.6),
+    inset -10px 0 18px -10px oklch(0 0 0 / 0.6);
+  pointer-events: none;
+}
+
+.bs-scene.is-stage .bs-well {
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* The glow off each wall's inner edge, over the shaft (26% of its width), the whole height too. */
+.bs-scene.is-stage .bs-wall-glow {
+  width: calc((100% - 2 * (var(--bs-wall-w) - 6px)) * 0.26);
+}
+
+.bs-scene.is-stage .bs-wall-glow.is-left {
+  left: calc(var(--bs-wall-w) - 6px);
+}
+
+.bs-scene.is-stage .bs-wall-glow.is-right {
+  right: calc(var(--bs-wall-w) - 6px);
+}
+
+.bs-scene.is-angry .bs-wall-glow {
+  opacity: 1;
+  animation: bs-glow-pulse 1.2s ease-in-out infinite;
+}
+
+.bs-well {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 2.5% 0;
+  border-radius: 6px 6px 0 0;
+  background:
+    radial-gradient(120% 60% at 50% 0%, oklch(1 0 0 / 0.05), transparent 70%),
+    var(--bs-well);
+  box-shadow:
+    inset 10px 0 18px -10px oklch(0 0 0 / 0.6),
+    inset -10px 0 18px -10px oklch(0 0 0 / 0.6);
+}
+
+/* ---- the board -------------------------------------------------------------- */
+
+.bs-board {
+  position: relative;
+  width: 100%;
+  container-type: inline-size;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bs-cell {
+  position: absolute;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+
+.bs-bubble {
+  --tier: oklch(0.85 0.17 140);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font-family: var(--g-font-heading);
+  color: color-mix(in oklab, white 62%, var(--tier));
+  transition:
+    filter 0.2s ease,
+    transform 0.15s ease,
+    opacity 0.2s ease;
+}
+
+.bs-bubble.is-green {
+  --tier: oklch(0.86 0.2 138);
+}
+
+.bs-bubble.is-amber {
+  --tier: oklch(0.9 0.13 85);
+}
+
+.bs-bubble.is-blue {
+  --tier: oklch(0.82 0.1 250);
+}
+
+.bs-bubble.is-purple {
+  --tier: oklch(0.82 0.14 320);
+}
+
+.bs-bubble-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* The jackpot and the mystery bubbles float up and down. */
+.bs-bubble.is-gift .bs-bubble-art,
+.bs-bubble.is-mystery .bs-bubble-art {
+  animation: bs-float 2.6s ease-in-out infinite;
+}
+
+.is-still .bs-bubble-art {
+  animation: none;
+}
+
+.bs-bubble-value {
+  position: relative;
+  font-size: 14px;
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: 1px;
+}
+
+@media(max-width: 640px) {
+  .bs-bubble-value {
+    font-size: 12px;
+  }
+}
+
+@media(max-width: 480px) {
+  .bs-bubble-value {
+    font-size: 8px;
+  }
+}
+
+
+/* In reach: full colour and a soft glow. */
+.bs-bubble.is-reachable {
+  color: white;
+  filter: brightness(1.12) saturate(1.1)
+    drop-shadow(0 0 1.4cqi color-mix(in oklab, var(--tier) 55%, transparent));
+}
+
+button.bs-bubble.is-reachable {
+  cursor: pointer;
+}
+
+button.bs-bubble.is-reachable:hover,
+button.bs-bubble.is-reachable:focus-visible {
+  transform: scale(1.07);
+  filter: brightness(1.3) saturate(1.15)
+    drop-shadow(0 0 2cqi color-mix(in oklab, var(--bs-reach) 50%, transparent));
+  outline: none;
+}
+
+.bs-bubble.is-dim {
+  filter: brightness(0.55) saturate(0.7);
+}
+
+/* The bubble the croc is chopping at. */
+.bs-bubble.is-targeted {
+  color: white;
+  filter: brightness(1.25) saturate(1.15);
+  /* It jolts as the thrown axe bites into it (--bs-hit, set on its cell by BubbleBoard). */
+  animation: bs-struck 0.3s ease-out var(--bs-hit, 0ms) both;
+}
+
+.bs-bubble.is-popped {
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* The axe bit into it: it squashes, then bursts. */
+.bs-bubble.is-bursting {
+  animation: bs-burst-out 0.32s ease-out forwards;
+}
+
+/* The axe bounced off it. */
+.bs-bubble.is-bonked {
+  animation: bs-bonk 0.36s ease-out;
+}
+
+/* The hole a popped bubble leaves. */
+.bs-socket {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  /* background: oklch(0 0 0 / 0.18);
+  box-shadow: inset 0 0.4cqi 1cqi oklch(0 0 0 / 0.35); */
+}
+
+/* ---- the chop ------------------------------------------------------------------ */
+
+/* A hit pops the board a little. */
+.bs-board.is-hit {
+  animation: bs-board-hit 0.18s ease-out;
+}
+
+/* Where the blade meets the bubble; a pop throws out a starburst. */
+.bs-hit-flash {
+  position: absolute;
+  z-index: 8;
+  width: 7cqi;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    oklch(1 0 0 / 0.95),
+    oklch(1 0 0 / 0.5) 45%,
+    transparent
+  );
+  pointer-events: none;
+  animation: bs-hit-flash 0.28s ease-out forwards;
+}
+
+.bs-hit-flash.is-pop {
+  width: 11cqi;
+  background: radial-gradient(
+    closest-side,
+    white,
+    oklch(1 0 0 / 0.65) 35%,
+    oklch(0.95 0.1 95 / 0.35) 58%,
+    transparent
+  );
+  animation-duration: 0.34s;
+}
+
+.bs-hit-flash.is-pop::after {
+  content: '';
+  position: absolute;
+  inset: -35%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 10deg,
+    oklch(1 0 0 / 0.9) 0deg 5deg,
+    transparent 5deg 40deg
+  );
+  mask-image: radial-gradient(
+    closest-side,
+    transparent 42%,
+    #000 50%,
+    transparent 100%
+  );
+}
+
+.bs-burst {
+  position: absolute;
+  z-index: 6;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* The sheet's droplets are green: turn them to the colour of the bubble that burst. */
+.bs-burst.is-amber,
+.bs-burst.is-gold {
+  filter: hue-rotate(-70deg) saturate(1.4);
+}
+
+.bs-burst.is-blue {
+  filter: hue-rotate(110deg) saturate(1.2);
+}
+
+.bs-burst.is-purple {
+  filter: hue-rotate(185deg) saturate(1.3);
+}
+
+.bs-burst.is-mystery {
+  filter: hue-rotate(140deg) saturate(1.5);
+}
+
+.bs-drop {
+  opacity: 0;
+  animation: bs-drop 0.46s ease-out both;
+}
+
+/* ---- the croc ----------------------------------------------------------------- */
+
+/* Its box is its picture, placed by its feet on its spot (BubbleBoard sets size and offset). */
+.bs-croc-spot {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.bs-croc-lunge {
+  position: absolute;
+  inset: 0;
+}
+
+.bs-sprite {
+  position: absolute;
+  display: block;
+  background-repeat: no-repeat;
+}
+
+.bs-croc {
+  position: absolute;
+  inset: 0;
+  display: block;
+  filter: drop-shadow(0 0.5cqi 0.7cqi oklch(0 0 0 / 0.45));
+}
+
+/* Facing left mirrors it about its feet; turning flips it through edge-on, like a turn. */
+.bs-croc-body {
+  position: absolute;
+  inset: 0;
+  transform-origin: var(--bs-feet);
+  transition: scale 0.22s ease-in-out;
+}
+
+.bs-croc.is-left .bs-croc-body {
+  scale: -1 1;
+}
+
+/* Inside the mirror everything is in the picture's own frame: positive turns are "forwards". */
+.bs-croc-fury,
+.bs-croc-pose,
+.bs-croc-shake,
+.bs-croc-gait,
+.bs-croc-head,
+.bs-croc-grip {
+  position: absolute;
+  inset: 0;
+  transform-origin: var(--bs-feet);
+}
+
+.bs-croc-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The axe in its hands. It throws it: from the top of the wind-up (--bs-release) its hands are empty
+   while BubbleBoard flies the axe at the bubble and it sticks there. */
+.bs-croc-axe {
+  transform-origin: 73% 46%;
+}
+
+.bs-croc.is-chop .bs-croc-axe {
+  animation: bs-axe-away 1ms linear var(--bs-release) both;
+}
+
+/* After a miss (the bubble knocked the axe off and it fell away) its hands stay empty until a new
+   axe flies in from behind it, spinning, and lands in its hand as it is ready to throw again
+   (--bs-axe-back). */
+.bs-croc.is-miss .bs-croc-axe {
+  animation: bs-axe-rearm var(--bs-axe-in) cubic-bezier(0.25, 0.6, 0.35, 1.25)
+    var(--bs-axe-back) both;
+}
+
+/* After a pop the axe flies back out of the bursting bubble into its hand (--bs-axe-return). */
+.bs-croc.is-happy .bs-croc-axe {
+  animation: bs-axe-caught 1ms linear var(--bs-axe-return) both;
+}
+
+/* The jackpot: the axe comes back into its hand as the gift bursts, it walks into the gift's hole
+   with it, then it drops out of its hand and is gone, so it celebrates with the big gift alone; the
+   new map's croc has its axe again. */
+.bs-croc.is-jackpot .bs-croc-axe {
+  animation:
+    bs-axe-caught 1ms linear var(--bs-axe-return) both,
+    bs-axe-drop 0.25s ease-in var(--bs-celebrate-at) forwards;
+}
+
+/* Its legs step from its hips. */
+.bs-croc-leg {
+  translate: 0 0;
+  rotate: 0deg;
+}
+
+/* Every chop, at a bubble beside it or above it: its feet stay planted and its legs still
+   (BubbleBoard only leans it about its feet; Crocodile swings the axe and stretches its arms up). */
+
+/* A pop (the jackpot too): once the bubble has burst it walks into the hole, beside it or above it
+   (BubbleBoard moves it on the same clock, easing in and out): four short waddling steps, front
+   foot first, leaning into the walk and rocking over each footfall, its axe bobbing with the steps
+   (Crocodile). Never a jump. */
+.bs-croc.is-happy .bs-croc-leg.is-front,
+.bs-croc.is-jackpot .bs-croc-leg.is-front {
+  animation: bs-stride-lead var(--bs-move) ease-in-out var(--bs-burst) both;
+}
+
+.bs-croc.is-happy .bs-croc-leg.is-back,
+.bs-croc.is-jackpot .bs-croc-leg.is-back {
+  animation: bs-stride-trail var(--bs-move) ease-in-out var(--bs-burst) both;
+}
+
+.bs-croc.is-happy .bs-croc-gait,
+.bs-croc.is-jackpot .bs-croc-gait {
+  animation: bs-stride-sway var(--bs-move) ease-in-out var(--bs-burst) both;
+}
+
+/* After a miss it stays on its spot, startled (or cross). On the gait, so that an anger playing on
+   the pose never restarts it. */
+.bs-croc.is-miss .bs-croc-gait {
+  animation: bs-surprise calc(var(--bs-miss) * 0.7) ease-out;
+}
+
+/* Cross (its second miss in a row): a stamp of its front foot and a shake of its head. */
+.bs-croc.is-frustrated .bs-croc-gait {
+  animation: bs-cross calc(var(--bs-miss) * 0.8) ease-out;
+}
+
+.bs-croc.is-frustrated .bs-croc-leg.is-front {
+  animation: bs-stomp calc(var(--bs-miss) * 0.28) ease-in;
+}
+
+/* Inside its mouth (behind the head, which hides it while the jaws are shut). */
+.bs-croc-mouth {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.bs-mouth-inside {
+  fill: oklch(0.3 0.12 22);
+  stroke: oklch(0.22 0.08 25);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+.bs-mouth-tongue {
+  fill: oklch(0.63 0.18 15);
+}
+
+.bs-mouth-teeth {
+  fill: white;
+  stroke: oklch(0.72 0.04 100);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+/* Steam snorted from its nostrils: when it gets cross, and in huffs once the fire has died while it stays angry. */
+.bs-steam {
+  position: absolute;
+  width: 9%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.bs-steam-puff {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    oklch(1 0 0 / 0.95),
+    oklch(0.95 0 0 / 0.55) 45%,
+    transparent 70%
+  );
+  opacity: 0;
+}
+
+.bs-croc.is-frustrated .bs-steam-puff {
+  animation: bs-steam 0.7s ease-out 0.1s both;
+}
+
+.bs-croc.is-frustrated .bs-steam-puff.is-late {
+  animation-delay: 0.4s;
+}
+
+/* Angry (and only then): the whole face goes bright red, the lids come down, the brows drop and the
+   mouth opens in a snarl. Calming down, it all eases back to normal (--bs-calm). */
+.bs-croc-red {
+  opacity: 0;
+  filter: hue-rotate(-80deg) saturate(6) brightness(0.9);
+  transition: opacity var(--bs-calm, 0.6s) ease;
+}
+
+.bs-croc.is-angry .bs-croc-red {
+  opacity: 1;
+}
+
+.bs-croc-face,
+.bs-croc-marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.bs-croc-face {
+  opacity: 0;
+  transition: opacity var(--bs-calm, 0.6s) ease;
+}
+
+.bs-croc.is-angry .bs-croc-face,
+.bs-croc.is-frustrated .bs-croc-face {
+  opacity: 1;
+}
+
+/* Cross: a scowl, without the lids. */
+.bs-croc.is-frustrated:not(.is-angry) .bs-croc-lids {
+  opacity: 0;
+}
+
+.bs-lid {
+  fill: oklch(0.56 0.22 28);
+}
+
+.bs-lid-edge {
+  fill: none;
+  stroke: oklch(0.24 0.09 25);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.bs-brow {
+  fill: none;
+  stroke: oklch(0.22 0.08 25);
+  stroke-width: 12;
+  stroke-linecap: round;
+  translate: 0 -12px;
+  transition: translate 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.bs-croc.is-angry .bs-brow {
+  translate: 0 0;
+}
+
+.bs-croc.is-frustrated:not(.is-angry) .bs-brow {
+  translate: 0 -5px;
+}
+
+/* A startled "!" when the axe flies out of its hands (a scowl instead when it is cross). Angry, it
+   shows nothing over its head: only its face (red, lids, brows, bared teeth) tells it. */
+.bs-surprise-mark {
+  font-family: var(--g-font-heading);
+  font-size: 64px;
+  font-weight: 900;
+  fill: oklch(0.97 0.12 95);
+  stroke: oklch(0.3 0.05 60);
+  stroke-width: 4px;
+  paint-order: stroke;
+  opacity: 0;
+}
+
+.bs-croc.is-miss:not(.is-frustrated) .bs-surprise-mark {
+  animation: bs-surprise-mark 0.8s ease-out forwards;
+}
+
+.bs-croc.is-angry .bs-surprise-mark {
+  visibility: hidden;
+}
+
+/* Moods, on the pose (forwards is positive). Its feet never leave the ground to chop. */
+.bs-croc.is-idle .bs-croc-pose {
+  animation: bs-breathe 2.4s ease-in-out infinite;
+}
+
+/* A pop: a glad wiggle on the spot while the bubble bursts. */
+.bs-croc.is-happy .bs-croc-pose {
+  animation: bs-glee 0.42s ease-out;
+}
+
+/* Coming in at a new map (--bs-enter, BubbleBoard moves it on the same clock): stretched a little as it
+   glides down from the top, a soft squash as it lands in its gap, and it settles. */
+.bs-croc.is-entering .bs-croc-pose {
+  animation: bs-enter var(--bs-enter) ease-out both;
+}
+
+/* Angry, once the fire has died (until it calms down), between its fast chops: heavy, huffing
+   breaths and shuddering with rage in bursts, growling with its teeth bared (its jaws, in Crocodile).
+   While it chops, pops and walks, those play as they always do (only quicker). No steam, no marks. */
+.bs-croc.is-angry:is(.is-idle, .is-miss):not(.is-fuming) .bs-croc-pose {
+  animation: bs-huff 0.7s ease-in-out infinite;
+}
+
+.bs-croc.is-angry:is(.is-idle, .is-miss):not(.is-fuming) .bs-croc-shake {
+  animation: bs-rage 1.4s linear infinite;
+}
+
+/* The fit of fury (FURY_MS, the jaws on the same clock in Crocodile): it rears back and draws breath
+   as its jaws open wide, lunges forwards as the fire bursts out (20%), holds the blast trembling,
+   and settles as the fire dies and the jaws close to a growl. On its own layer, so it can chop
+   (swing, lean, walk) right through the fire without either one restarting the other. */
+.bs-croc.is-fuming .bs-croc-fury {
+  animation: bs-fire-attack var(--bs-fury) ease-in-out forwards;
+}
+
+/* No fire at a jackpot. */
+.bs-croc.is-jackpot .bs-croc-fury,
+.bs-croc.is-jackpot .bs-croc-shake {
+  animation: none;
+}
+
+.bs-croc.is-fuming .bs-croc-shake {
+  animation: bs-tremble 0.1s linear calc(var(--bs-fury) * 0.2) 13;
+}
+
+/* Fire out of its open mouth: a hot glow, a roaring stream of flame and flying embers. */
+/* Fire out of its open jaws (Crocodile places it between them and sets its heading). */
+.bs-fire {
+  position: absolute;
+  width: 100%;
+  height: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  opacity: 0;
+  animation: bs-fire-life var(--bs-fury) linear forwards;
+}
+
+.bs-fire-glow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 34%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    oklch(0.96 0.12 92 / 0.95),
+    oklch(0.75 0.2 55 / 0.5) 45%,
+    transparent
+  );
+  mix-blend-mode: screen;
+  animation: bs-flicker 0.12s ease-in-out infinite alternate;
+}
+
+.bs-fire-puff {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 32%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    oklch(0.98 0.06 95) 0%,
+    oklch(0.88 0.17 85) 22%,
+    oklch(0.72 0.2 50) 48%,
+    oklch(0.6 0.22 30 / 0.65) 70%,
+    transparent 74%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: bs-fire 0.75s linear infinite;
+}
+
+.bs-ember {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3.5%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: oklch(0.93 0.15 85);
+  box-shadow: 0 0 6px oklch(0.8 0.2 60);
+  opacity: 0;
+  animation: bs-ember 0.75s ease-out infinite;
+}
+
+/* A lost axe, flying and falling on its own. */
+/* A thrown axe (in flight, stuck in a bubble, flying back), and a lost one (knocked off, falling): over the bubbles. */
+.bs-thrown-axe,
+.bs-lost-axe {
+  position: absolute;
+  z-index: 7;
+  pointer-events: none;
+}
+
+.bs-lost-axe-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.is-still .bs-croc-fury,
+.is-still .bs-croc-pose,
+.is-still .bs-croc-shake,
+.is-still .bs-croc-gait,
+.is-still .bs-croc-leg,
+.is-still .bs-steam-puff {
+  animation: none !important;
+}
+
+/* ---- the jackpot ------------------------------------------------------------------ */
+
+/* The croc's celebration (CELEBRATE_MS, from --bs-celebrate-at, once it has walked into the gift's
+   hole, on the same clock as its toss, raise and jaws in Crocodile), feet on the ground: a glad squash
+   as the gift comes into its hands, a little bob as it holds it, a crouch to toss it, stretched up and
+   leaning back as it watches it fly, a squash as it catches it, then rocking happily as it hugs it. */
+.bs-croc.is-jackpot .bs-croc-pose {
+  animation: bs-jackpot-cheer 3.2s ease-in-out var(--bs-celebrate-at) both;
+}
+
+/* No anger at a jackpot. */
+.bs-croc.is-jackpot .bs-croc-red,
+.bs-croc.is-jackpot .bs-croc-face,
+.bs-croc.is-jackpot .bs-fire {
+  display: none;
+}
+
+.bs-croc-joy,
+.bs-croc-raised,
+.bs-croc-gift {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.bs-croc-joy {
+  opacity: 0;
+}
+
+.bs-croc.is-jackpot .bs-croc-joy {
+  animation: bs-joy-face 3.2s ease-out var(--bs-celebrate-at) both;
+}
+
+.bs-blush {
+  fill: oklch(0.72 0.17 10 / 0.6);
+}
+
+.bs-laugh {
+  fill: oklch(0.25 0.09 20);
+}
+
+.bs-laugh-tongue {
+  fill: oklch(0.7 0.16 15);
+}
+
+.bs-eye-star {
+  fill: white;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bs-twinkle 0.5s ease-in-out infinite alternate;
+}
+
+.bs-eye-star.is-late {
+  animation-delay: 0.25s;
+}
+
+/* The drawn arm that reaches up with the gift. */
+.bs-raised-arm-edge {
+  fill: none;
+  stroke: #4f9a1c;
+  stroke-width: 30;
+  stroke-linecap: round;
+}
+
+.bs-raised-arm {
+  fill: none;
+  stroke: #a4dd2c;
+  stroke-width: 23;
+  stroke-linecap: round;
+}
+
+/* The gift box on its fist: it pops into its hand, bobs while held up, and is gone at the end. */
+.bs-gift {
+  transform-origin: 0 0;
+  animation: bs-gift-life 3.2s ease-out var(--bs-celebrate-at, 0s) both;
+}
+
+.bs-gift-box {
+  fill: #f6b62a;
+  stroke: #9a5a0e;
+  stroke-width: 3;
+}
+
+.bs-gift-lid {
+  fill: #ffd54d;
+  stroke: #9a5a0e;
+  stroke-width: 3;
+}
+
+.bs-gift-ribbon {
+  fill: #e53935;
+  stroke: #8f1d1d;
+  stroke-width: 2;
+}
+
+.bs-gift-bow {
+  fill: #ef4444;
+  stroke: #8f1d1d;
+  stroke-width: 2.5;
+}
+
+.bs-gift-knot {
+  fill: #c62828;
+}
+
+.bs-gift-shine {
+  fill: white;
+  opacity: 0.45;
+}
+
+.bs-gift-sparkle {
+  fill: oklch(0.96 0.12 95);
+  stroke: oklch(0.8 0.16 80);
+  stroke-width: 1;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bs-twinkle 0.45s ease-in-out infinite alternate;
+}
+
+.bs-gift-sparkle.is-late {
+  animation-delay: 0.15s;
+}
+
+.bs-gift-sparkle.is-later {
+  animation-delay: 0.3s;
+}
+
+/* The jackpot bursting: a golden flash, two rings of light and a spray of gold stars. */
+.bs-jp-burst {
+  position: absolute;
+  z-index: 8;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.bs-jp-flash {
+  position: absolute;
+  width: 30cqi;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    white,
+    oklch(0.93 0.15 90 / 0.85) 30%,
+    oklch(0.85 0.17 80 / 0.35) 60%,
+    transparent
+  );
+  animation: bs-jp-flash 0.6s ease-out forwards;
+}
+
+.bs-jp-ring {
+  position: absolute;
+  width: 14cqi;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 0.9cqi solid oklch(0.88 0.16 88);
+  box-shadow:
+    0 0 2cqi oklch(0.85 0.17 80),
+    inset 0 0 1.5cqi oklch(0.9 0.15 90);
+  opacity: 0;
+  animation: bs-jp-ring 0.7s ease-out forwards;
+}
+
+.bs-jp-ring.is-late {
+  animation-delay: 0.15s;
+}
+
+.bs-jp-star,
+.bs-sparkle {
+  position: absolute;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  /* A bright core fading to gold, cut to a four-point star (no filters: dozens of these animate at once). */
+  background: radial-gradient(circle, #fffbe0 0%, #ffd84a 35%, #f59e0b 70%);
+  clip-path: polygon(
+    50% 0,
+    62% 38%,
+    100% 50%,
+    62% 62%,
+    50% 100%,
+    38% 62%,
+    0 50%,
+    38% 38%
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bs-jp-star {
+  animation: bs-jp-star 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+/* Confetti and sparkles round the celebrating croc. */
+.bs-celebrate {
+  position: absolute;
+  z-index: 8;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.bs-confetti {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 1px;
+  opacity: 0;
+  animation-name: bs-confetti;
+  animation-fill-mode: both;
+}
+
+.bs-sparkle {
+  animation: bs-sparkle 0.7s ease-in-out 3 both;
+}
+
+.bs-scene.is-thumb {
+  --bs-wall-w: 11%;
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 1.3;
+  overflow: hidden;
+}
+
+.bs-scene.is-thumb .bs-well {
+  height: 100%;
+  padding-top: 4%;
+}
+
+/* ---- the bet verifier ---------------------------------------------------------------- */
+
+.bs-fair-bubble {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  font-family: var(--g-font-heading);
+}
+
+.bs-fair-bubble img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.bs-fair-bubble.is-missed img {
+  filter: brightness(0.6) saturate(0.7);
+}
+
+.bs-fair-bubble-value {
+  position: relative;
+  font-size: 26px;
+  font-weight: 800;
+  color: white;
+  text-shadow: 0 1px 3px oklch(0 0 0 / 0.5);
+}
+
+/* ---- motion ------------------------------------------------------------------------ */
+
+@keyframes bs-burst-out {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(0.86, 1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
+@keyframes bs-float {
+  0%,
+  100% {
+    translate: 0 4%;
+  }
+  50% {
+    translate: 0 -6%;
+  }
+}
+
+@keyframes bs-hit-flash {
+  from {
+    opacity: 1;
+    scale: 0.3;
+  }
+  to {
+    opacity: 0;
+    scale: 1.5;
+  }
+}
+
+@keyframes bs-bonk {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: scale(0.9) rotate(-7deg);
+  }
+  45% {
+    transform: scale(1.04) rotate(5deg);
+  }
+  70% {
+    transform: rotate(-2deg);
+  }
+}
+
+/* From bunched round the middle (--sx, --sy) out past the rim (--dx, --dy), fading. */
+@keyframes bs-drop {
+  0% {
+    opacity: 1;
+    translate: var(--sx) var(--sy);
+    scale: 1.4;
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: var(--dx) var(--dy);
+    scale: 0.7;
+  }
+}
+
+/* On the CELEBRATE clock (Crocodile's toss: up from 30%, top 41–44%, caught at 54%). Feet planted:
+   only squash, stretch and lean (negative leans back, looking up). */
+@keyframes bs-jackpot-cheer {
+  0% {
+    scale: 1 1;
+    rotate: 0deg;
+  }
+  4% {
+    scale: 1.06 0.94;
+  }
+  9% {
+    scale: 0.98 1.03;
+  }
+  14% {
+    scale: 1 1;
+    rotate: 0deg;
+  }
+  19% {
+    scale: 1.02 0.98;
+    rotate: 1.5deg;
+  }
+  24% {
+    scale: 1 1;
+    rotate: -1deg;
+  }
+  28% {
+    scale: 1.06 0.93;
+    rotate: 0deg;
+  }
+  33% {
+    scale: 0.95 1.07;
+    rotate: -4deg;
+  }
+  43% {
+    scale: 0.97 1.04;
+    rotate: -6deg;
+  }
+  52% {
+    scale: 1 1;
+    rotate: -2deg;
+  }
+  56% {
+    scale: 1.07 0.92;
+    rotate: 0deg;
+  }
+  61% {
+    scale: 0.99 1.02;
+  }
+  66% {
+    scale: 1 1;
+    rotate: 0deg;
+  }
+  74% {
+    rotate: 2.5deg;
+    scale: 1.01 0.99;
+  }
+  82% {
+    rotate: -2deg;
+    scale: 1 1;
+  }
+  90% {
+    rotate: 1.5deg;
+    scale: 1.01 0.99;
+  }
+  100% {
+    rotate: 0deg;
+    scale: 1 1;
+  }
+}
+
+/* Its joyful face comes as the gift comes into its hands, and stays while it hugs it. */
+@keyframes bs-joy-face {
+  0% {
+    opacity: 0;
+  }
+  6%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes bs-twinkle {
+  from {
+    opacity: 0.55;
+    scale: 0.7;
+  }
+  to {
+    opacity: 1;
+    scale: 1.15;
+  }
+}
+
+/* Pops into its hands in place of the axe, wobbles as it is caught (54%), and stays in its arms
+   until the new map. */
+@keyframes bs-gift-life {
+  0% {
+    opacity: 0;
+    scale: 0;
+    rotate: 0deg;
+  }
+  4% {
+    opacity: 1;
+    scale: 1.2;
+  }
+  8% {
+    scale: 0.94;
+  }
+  11% {
+    scale: 1;
+  }
+  54% {
+    scale: 1;
+    rotate: 0deg;
+  }
+  57% {
+    scale: 1.08 0.9;
+    rotate: 6deg;
+  }
+  61% {
+    scale: 1;
+    rotate: -4deg;
+  }
+  66%,
+  100% {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+
+@keyframes bs-jp-flash {
+  0% {
+    opacity: 1;
+    scale: 0.2;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.3;
+  }
+}
+
+@keyframes bs-jp-ring {
+  0% {
+    opacity: 1;
+    scale: 0.3;
+  }
+  100% {
+    opacity: 0;
+    scale: 2.6;
+  }
+}
+
+@keyframes bs-jp-star {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(0.3);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--spin)) scale(1);
+  }
+}
+
+/* Thrown up and out (easing off), then falling and fluttering (speeding up). */
+@keyframes bs-confetti {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scaleY(1);
+    animation-timing-function: ease-out;
+  }
+  28% {
+    transform: translate(var(--x1), var(--up)) rotate(calc(var(--spin) * 0.3))
+      scaleY(-1);
+    animation-timing-function: ease-in;
+  }
+  64% {
+    transform: translate(
+        calc((var(--x1) + var(--x2)) / 2),
+        calc(var(--down) * 0.45)
+      )
+      rotate(calc(var(--spin) * 0.65)) scaleY(1);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x2), var(--down)) rotate(var(--spin)) scaleY(-1);
+  }
+}
+
+@keyframes bs-sparkle {
+  0% {
+    opacity: 0;
+    scale: 0.3;
+    rotate: 0deg;
+  }
+  50% {
+    opacity: 1;
+    scale: 1;
+    rotate: 45deg;
+  }
+  100% {
+    opacity: 0;
+    scale: 0.3;
+    rotate: 90deg;
+  }
+}
+
+@keyframes bs-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes bs-glow-pulse {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.6);
+  }
+}
+
+@keyframes bs-breathe {
+  0%,
+  100% {
+    scale: 1 1;
+  }
+  50% {
+    scale: 1.015 0.975;
+  }
+}
+
+/* A new axe flies in from behind and above, spinning, and lands in its hand. */
+@keyframes bs-axe-rearm {
+  0% {
+    opacity: 0;
+    translate: -45% -70%;
+    rotate: -400deg;
+    scale: 0.7;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1;
+  }
+}
+
+/* The axe leaves its hands (thrown), and comes back into them (caught after a pop). */
+@keyframes bs-axe-away {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes bs-axe-caught {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* At the jackpot it drops out of its hand and is gone. */
+@keyframes bs-axe-drop {
+  to {
+    opacity: 0;
+    translate: 0 22%;
+  }
+}
+
+/* A bubble jolting as the thrown axe bites into it. */
+@keyframes bs-struck {
+  0%,
+  100% {
+    scale: 1;
+    rotate: 0deg;
+  }
+  30% {
+    scale: 0.93 1.05;
+    rotate: -4deg;
+  }
+  60% {
+    scale: 1.03 0.98;
+    rotate: 2deg;
+  }
+}
+
+/* A step forwards (a negative turn swings the foot to the croc's front), then pushing back. */
+@keyframes bs-step-lead {
+  0%,
+  100% {
+    rotate: 0deg;
+    translate: 0 0;
+  }
+  22% {
+    rotate: -15deg;
+    translate: 0 -3%;
+  }
+  45% {
+    rotate: -6deg;
+    translate: 0 0;
+  }
+  75% {
+    rotate: 6deg;
+    translate: 0 0;
+  }
+}
+
+/* The other foot: pushing back while the first steps, then its own step. */
+@keyframes bs-step-trail {
+  0%,
+  100% {
+    rotate: 0deg;
+    translate: 0 0;
+  }
+  25% {
+    rotate: 6deg;
+    translate: 0 0;
+  }
+  55% {
+    rotate: 0deg;
+    translate: 0 0;
+  }
+  75% {
+    rotate: -15deg;
+    translate: 0 -3%;
+  }
+}
+
+/* The body with each step: up and over onto one foot, then the other. */
+@keyframes bs-gait {
+  0%,
+  50%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  22% {
+    translate: 0 -2.5%;
+    rotate: -1.5deg;
+  }
+  75% {
+    translate: 0 -2.5%;
+    rotate: 1.5deg;
+  }
+}
+
+/* A cross stamp of the front foot. */
+@keyframes bs-stomp {
+  0% {
+    rotate: 0deg;
+    translate: 0 0;
+  }
+  45% {
+    rotate: -9deg;
+    translate: 0 -6%;
+  }
+  72% {
+    rotate: 0deg;
+    translate: 0 0.6%;
+  }
+  100% {
+    rotate: 0deg;
+    translate: 0 0;
+  }
+}
+
+/* Cross: up, a stamp that shakes it, then a shake of the head. */
+/* Cross, feet planted: it draws itself up, slams down with the stamp, then shakes its head. */
+@keyframes bs-cross {
+  0%,
+  100% {
+    rotate: 0deg;
+    scale: 1 1;
+  }
+  14% {
+    rotate: -3deg;
+    scale: 0.96 1.05;
+  }
+  28% {
+    rotate: 1deg;
+    scale: 1.05 0.95;
+  }
+  44% {
+    rotate: -4deg;
+    scale: 1 1;
+  }
+  60% {
+    rotate: 4deg;
+  }
+  76% {
+    rotate: -2deg;
+  }
+}
+
+@keyframes bs-huff {
+  0%,
+  100% {
+    scale: 1 1;
+  }
+  40% {
+    scale: 1.035 0.96;
+  }
+}
+
+@keyframes bs-steam {
+  0% {
+    opacity: 0.95;
+    translate: 0 0;
+    scale: 0.4;
+  }
+  100% {
+    opacity: 0;
+    translate: 70% -150%;
+    scale: 1.7;
+  }
+}
+
+/* Startled, feet planted: it jerks upright and back, flinches, then shakes its head. */
+@keyframes bs-surprise {
+  0% {
+    scale: 1 1;
+    rotate: 0deg;
+  }
+  18% {
+    scale: 0.94 1.08;
+    rotate: -6deg;
+  }
+  38% {
+    scale: 1.07 0.93;
+    rotate: 0deg;
+  }
+  52% {
+    scale: 1 1;
+    rotate: -6deg;
+  }
+  66% {
+    rotate: 5deg;
+  }
+  80% {
+    rotate: -3deg;
+  }
+  100% {
+    scale: 1 1;
+    rotate: 0deg;
+  }
+}
+
+@keyframes bs-surprise-mark {
+  0% {
+    opacity: 0;
+    scale: 0.3;
+  }
+  20% {
+    opacity: 1;
+    scale: 1.2;
+  }
+  35% {
+    scale: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -12px;
+  }
+}
+
+/* Rear back and breathe in as the jaws open (to 15%), lunge forwards with the blast (20%), hold it, settle. */
+@keyframes bs-fire-attack {
+  0% {
+    rotate: 0deg;
+    translate: 0 0;
+    scale: 1 1;
+  }
+  15% {
+    rotate: -9deg;
+    translate: -3% 1%;
+    scale: 1.05 0.96;
+  }
+  20% {
+    rotate: 7deg;
+    translate: 4% -1%;
+    scale: 0.97 1.04;
+  }
+  78% {
+    rotate: 5deg;
+    translate: 3% -1%;
+    scale: 1 1;
+  }
+  100% {
+    rotate: 0deg;
+    translate: 0 0;
+    scale: 1 1;
+  }
+}
+
+/* The fire only starts once the jaws are wide open (19%), and dies before they close. */
+@keyframes bs-fire-life {
+  0%,
+  18% {
+    opacity: 0;
+  }
+  21%,
+  76% {
+    opacity: 1;
+  }
+  88%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes bs-flicker {
+  from {
+    opacity: 0.75;
+    scale: 0.92;
+  }
+  to {
+    opacity: 1;
+    scale: 1.08;
+  }
+}
+
+@keyframes bs-ember {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(1400%, calc(-50% + var(--drift)));
+  }
+}
+
+@keyframes bs-board-hit {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  25% {
+    translate: 0.5% 0.35%;
+  }
+  50% {
+    translate: -0.4% -0.25%;
+  }
+  75% {
+    translate: 0.2% 0.1%;
+  }
+}
+
+@keyframes bs-tremble {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  25% {
+    translate: -0.8% 0.4%;
+  }
+  50% {
+    translate: 0.8% -0.3%;
+  }
+  75% {
+    translate: -0.5% -0.4%;
+  }
+}
+
+@keyframes bs-fire {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+  12% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(300%, calc(-50% + var(--drift))) scale(1.7);
+  }
+}
+
+/* Glad, on the spot (feet planted): a stretch up and a happy wiggle. */
+@keyframes bs-glee {
+  0%,
+  100% {
+    scale: 1 1;
+    rotate: 0deg;
+  }
+  30% {
+    scale: 0.95 1.07;
+    rotate: -3deg;
+  }
+  62% {
+    scale: 1.05 0.96;
+    rotate: 2deg;
+  }
+}
+
+/* The walk into the hole: four short waddling steps (a quarter each), front foot, back foot, front,
+   back, as suits its stubby legs. A stepping foot lifts and swings forwards in a little arc (a
+   negative turn is to the croc's front) and sets down ahead; planted, it slides back under the body
+   as the body moves on over it, until its next step. The last step brings the feet together. */
+@keyframes bs-stride-lead {
+  0% {
+    rotate: 0deg;
+    translate: 0 0;
+  }
+  12.5% {
+    rotate: -9deg;
+    translate: 0 -2.4%;
+  }
+  25% {
+    rotate: -5deg;
+    translate: 0 0;
+  }
+  50% {
+    rotate: 5deg;
+    translate: 0 0;
+  }
+  62.5% {
+    rotate: -7deg;
+    translate: 0 -2.4%;
+  }
+  75% {
+    rotate: -4deg;
+    translate: 0 0;
+  }
+  100% {
+    rotate: 0deg;
+    translate: 0 0;
+  }
+}
+
+@keyframes bs-stride-trail {
+  0% {
+    rotate: 0deg;
+    translate: 0 0;
+  }
+  25% {
+    rotate: 5deg;
+    translate: 0 0;
+  }
+  37.5% {
+    rotate: -8deg;
+    translate: 0 -2.4%;
+  }
+  50% {
+    rotate: -4deg;
+    translate: 0 0;
+  }
+  75% {
+    rotate: 5deg;
+    translate: 0 0;
+  }
+  87.5% {
+    rotate: -5deg;
+    translate: 0 -2%;
+  }
+  100% {
+    rotate: 0deg;
+    translate: 0 0;
+  }
+}
+
+/* The body over its steps: it leans into the walk, rises a little as each foot swings through and
+   settles with a slight squash as it sets down, rocking from foot to foot, then straightens up. */
+@keyframes bs-stride-sway {
+  0% {
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1 1;
+  }
+  12.5% {
+    translate: 0 -1.6%;
+    rotate: 1.4deg;
+    scale: 0.99 1.015;
+  }
+  25% {
+    translate: 0 0.3%;
+    rotate: 3deg;
+    scale: 1.025 0.975;
+  }
+  37.5% {
+    translate: 0 -1.6%;
+    rotate: 2deg;
+    scale: 0.99 1.015;
+  }
+  50% {
+    translate: 0 0.3%;
+    rotate: 3.4deg;
+    scale: 1.025 0.975;
+  }
+  62.5% {
+    translate: 0 -1.6%;
+    rotate: 2deg;
+    scale: 0.99 1.015;
+  }
+  75% {
+    translate: 0 0.3%;
+    rotate: 3deg;
+    scale: 1.025 0.975;
+  }
+  87.5% {
+    translate: 0 -1.2%;
+    rotate: 1.2deg;
+    scale: 0.995 1.01;
+  }
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1 1;
+  }
+}
+
+/* Gliding down into its gap, feet first, then touching down. */
+@keyframes bs-enter {
+  0% {
+    scale: 0.94 1.07;
+  }
+  70% {
+    scale: 0.97 1.03;
+  }
+  86% {
+    scale: 1.08 0.92;
+  }
+  94% {
+    scale: 0.98 1.02;
+  }
+  100% {
+    scale: 1 1;
+  }
+}
+
+/* Shuddering with rage, in bursts. */
+@keyframes bs-rage {
+  0%,
+  42%,
+  100% {
+    translate: 0 0;
+  }
+  6% {
+    translate: -1% 0.3%;
+  }
+  12% {
+    translate: 1% -0.3%;
+  }
+  18% {
+    translate: -0.8% -0.3%;
+  }
+  24% {
+    translate: 0.8% 0.3%;
+  }
+  30% {
+    translate: -0.5% 0;
+  }
+  36% {
+    translate: 0.5% 0;
+  }
+}
+
+@keyframes bs-shake {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  20% {
+    translate: -4% 0;
+  }
+  40% {
+    translate: 4% 0;
+  }
+  60% {
+    translate: -2.5% 0;
+  }
+  80% {
+    translate: 2.5% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bs-croc .bs-croc-fury,
+  .bs-croc .bs-croc-pose,
+  .bs-croc .bs-croc-shake,
+  .bs-croc .bs-croc-gait,
+  .bs-croc .bs-croc-leg,
+  .bs-croc .bs-croc-axe,
+  .bs-steam-puff,
+  .bs-surprise-mark,
+  .bs-fire-glow,
+  .bs-board.is-hit,
+  .bs-wall-glow,
+  .bs-bubble-art,
+  .bs-bubble.is-bonked,
+  .bs-bubble.is-targeted,
+  .bs-bubble.is-bursting,
+  .bs-croc .bs-gift,
+  .bs-eye-star,
+  .bs-gift-sparkle,
+  .bs-jp-flash,
+  .bs-jp-ring,
+  .bs-jp-star,
+  .bs-confetti,
+  .bs-sparkle {
+    animation: none !important;
+  }
+
+  .bs-fire-puff,
+  .bs-ember {
+    animation: none;
+    opacity: 0;
+  }
+}

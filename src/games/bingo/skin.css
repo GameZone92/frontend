@@ -1,0 +1,92 @@
+/*
+ * Bingo skin hooks: the card plate, the card and the ball tube, driven only by
+ * skin variables (see README "Skin hooks").
+ * Defaults reproduce the 3D look; the flat skin zeroes the dials.
+ */
+
+/* Recessed plate that holds the cards. Same recipe as keno/mines. */
+.g-bingo-tray {
+  border-radius: calc(20px * var(--g-radius-scale));
+  background-image:
+    var(--g-tex-surface, none),
+    var(
+      --g-bingo-tray-bg,
+      linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--g-stage) calc(100% - 40% * var(--g-shadow)), black),
+        color-mix(in oklab, var(--g-surface) calc(100% - 30% * var(--g-shadow)), black)
+      )
+    );
+  background-size: var(--g-tex-surface-size, auto), 100% 100%;
+  background-repeat: repeat, no-repeat;
+  box-shadow:
+    inset 0 6px 16px oklch(0 0 0 / calc(0.55 * var(--g-shadow))),
+    inset 0 -1px 0 oklch(1 0 0 / calc(0.08 * var(--g-light))),
+    0 1px 0 oklch(1 0 0 / calc(0.16 * var(--g-light))),
+    0 calc(8px * var(--g-edge-scale)) 0 color-mix(in oklab, var(--g-surface-2) 60%, black),
+    0 24px calc(36px * var(--g-shadow)) oklch(0 0 0 / calc(0.5 * var(--g-shadow))),
+    0 0 0 var(--g-outline-w) var(--g-outline-c),
+    var(--g-plate-shadow, 0 0 0 0 transparent);
+}
+
+/* One card: a raised surface inside the tray. */
+.g-bingo-card {
+  /* Default win colour: primary lightened for contrast on the dark card. Used for the card ring and the winning tiles; overridden by --g-bingo-win-ring. */
+  --g-bingo-win: color-mix(in oklab, var(--g-primary) 55%, white);
+  border-radius: calc(12px * var(--g-radius-scale));
+  background-color: var(--g-bingo-card-bg, var(--g-surface));
+  background-image: var(--g-tex-surface, none);
+  background-size: var(--g-tex-surface-size, auto);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / calc(0.08 * var(--g-light))),
+    0 calc(4px * var(--g-edge-scale)) 0 color-mix(in oklab, var(--g-surface-2) 60%, black),
+    0 0 0 1px var(--g-bingo-card-border, transparent),
+    0 0 0 var(--g-outline-w) var(--g-outline-c);
+}
+.g-bingo-card[data-win='true'] {
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / calc(0.08 * var(--g-light))),
+    0 calc(4px * var(--g-edge-scale)) 0 color-mix(in oklab, var(--g-surface-2) 60%, black),
+    0 0 0 2px var(--g-bingo-win-ring, var(--g-bingo-win)),
+    0 0 calc(18px * var(--g-glow))
+      color-mix(in oklab, var(--g-bingo-win-ring, var(--g-bingo-win)) 45%, transparent);
+}
+
+/* Holder of the latest ball, right of the tube. */
+.g-bingo-tube.g-bingo-well {
+  box-shadow:
+    inset 0 3px 8px oklch(0 0 0 / calc(0.6 * var(--g-shadow))),
+    0 0 0 2px var(--g-bingo-well-ring, transparent),
+    0 0 calc(24px * var(--g-glow)) color-mix(in oklab, var(--g-bingo-well-ring, transparent) 55%, transparent),
+    0 0 0 var(--g-outline-w) var(--g-outline-c);
+}
+
+/* The tube the drawn balls roll into. */
+.g-bingo-tube {
+  border-radius: 9999px;
+  background: var(--g-bingo-tube-bg, color-mix(in oklab, var(--g-bg) 70%, black));
+  box-shadow:
+    inset 0 3px 8px oklch(0 0 0 / calc(0.6 * var(--g-shadow))),
+    0 1px 0 oklch(1 0 0 / calc(0.08 * var(--g-light))),
+    0 0 0 var(--g-outline-w) var(--g-outline-c);
+}
+
+/* Empty ball slot in the tube. */
+.g-bingo-slot {
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--g-fg) 4%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--g-fg) 6%, transparent);
+}
+
+/* A cell that was just daubed fades from the plain colour into the daub colour. */
+.g-bingo-daubed {
+  animation: g-bingo-daub-in 0.15s ease-out;
+}
+@keyframes g-bingo-daub-in {
+  from {
+    filter: saturate(0.2) brightness(0.55);
+  }
+  to {
+    filter: none;
+  }
+}

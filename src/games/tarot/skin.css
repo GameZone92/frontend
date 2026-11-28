@@ -1,0 +1,140 @@
+/* Tarot Game Mystic 3D Card Animations and Styles */
+
+.g-tarot-perspective {
+  perspective: 1200px;
+}
+
+/* 3D Transform Utilities for Tarot Card Flipping */
+.g-tarot-preserve-3d {
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+}
+
+.g-tarot-backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* 1. Card Deal: slides up swiftly from bottom aperture (face-down) into slot cradle */
+@keyframes tarotCardDealIn {
+  0% {
+    transform: translateY(115%) scale(0.94);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    transform: translateY(-4px) scale(1.01);
+  }
+  100% {
+    transform: translateY(0%) scale(1);
+    opacity: 1;
+  }
+}
+
+.g-tarot-deal-in {
+  animation: tarotCardDealIn 0.32s cubic-bezier(0.18, 0.9, 0.28, 1) both;
+  will-change: transform, opacity;
+}
+
+/* 2. Card 3D Flip: Realistic lift off table, 180deg turn, and snap */
+@keyframes tarotCardFlip {
+  0% {
+    transform: rotateY(0deg) scale(1);
+  }
+  48% {
+    transform: translateY(-10px) rotateY(90deg) scale(1.06);
+  }
+  82% {
+    transform: translateY(1px) rotateY(184deg) scale(0.995);
+  }
+  100% {
+    transform: translateY(0) rotateY(180deg) scale(1);
+  }
+}
+
+.g-tarot-flipping {
+  animation: tarotCardFlip 0.52s cubic-bezier(0.22, 0.9, 0.3, 1) forwards;
+  will-change: transform;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+}
+
+/* Legacy single-step deal-and-flip utility if referenced */
+@keyframes tarotDealAndFlip {
+  0% {
+    transform: translateY(115%) rotateY(0deg) scale(0.95);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  38% {
+    transform: translateY(0%) rotateY(0deg) scale(1);
+    opacity: 1;
+  }
+  48% {
+    transform: translateY(0%) rotateY(0deg) scale(1);
+  }
+  74% {
+    transform: translateY(-8px) rotateY(90deg) scale(1.04);
+  }
+  100% {
+    transform: translateY(0%) rotateY(180deg) scale(1);
+    opacity: 1;
+  }
+}
+
+.g-tarot-deal-flip {
+  animation: tarotDealAndFlip 0.52s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+  will-change: transform, opacity;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+}
+
+.g-tarot-gold-shimmer {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 235, 150, 0.2) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  background-size: 200% 200%;
+  animation: tarotShimmer 2.5s infinite;
+}
+
+@keyframes tarotShimmer {
+  0% {
+    background-position: -200% -200%;
+  }
+  100% {
+    background-position: 200% 200%;
+  }
+}
+
+@keyframes tarotFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.g-tarot-float {
+  animation: tarotFloat 3.5s ease-in-out infinite;
+}
+
+@keyframes tarotPulseWin {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+.g-tarot-pulse-win {
+  animation: tarotPulseWin 1.8s ease-in-out infinite;
+}

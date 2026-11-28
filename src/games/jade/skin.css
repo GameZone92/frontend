@@ -1,0 +1,808 @@
+/*
+ * Jade: a lamp-lit mine shaft (JadeMine) behind a stone on a cutting block.
+ * The scene root (.g-jade-scene) sets --g-jade-find to the colour of the gem
+ * just found (the lamp's warm white otherwise) and --g-jade-tint to how far it
+ * colours the cave; the veins, lamp light, motes and rays all read them.
+ */
+
+[data-game='jade'] {
+  --g-frame-max: 1240px;
+  --g-controls-width: 320px;
+  /* Height of the stage header the scene reaches up behind. */
+  --g-jade-head: 4rem;
+}
+
+[data-game='jade'] .g-jade-stage {
+  min-height: 600px;
+  background-color: #111317;
+}
+
+[data-game='jade'] .g-jade-stage-content {
+  padding: 0;
+}
+
+[data-game='jade'] .g-jade-scene {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  /* The stone stands on the belt's rim (see components/jade.css) */
+  padding: 0 12px calc(var(--g-jade-belt-h) - 6px);
+  /* Stones ride in and out past the sides; 100cqw is one ride (jade.css) */
+  container-type: inline-size;
+  overflow-x: clip;
+  user-select: none;
+  --g-jade-belt-h: 150px;
+  /* A batch: its stones' spacing along the belt, and where the laser stops each (jade.css) */
+  --g-jade-step: 26cqw;
+  --g-jade-laser-x: 50cqw;
+}
+
+/*
+ * A batch: a deeper belt, so both lanes ride on it below the tally. The lanes
+ * are measured from the bench's foot, which sits --g-jade-belt-h - 86px up.
+ */
+[data-game='jade'] .g-jade-scene.is-batch {
+  --g-jade-belt-h: 220px;
+  --g-jade-lane-front: -118px;
+  --g-jade-lane-back: -50px;
+}
+
+/* ---- The mine (full bleed, behind the stage header too) ---- */
+
+[data-game='jade'] .g-jade-mine {
+  position: absolute;
+  top: calc(-1 * var(--g-jade-head));
+  left: 0;
+  display: block;
+  width: 100%;
+  height: calc(100% + var(--g-jade-head));
+  pointer-events: none;
+}
+
+[data-game='jade'] .g-jade-light-stop,
+[data-game='jade'] .g-jade-find-stop {
+  stop-color: var(--g-jade-find);
+}
+
+[data-game='jade'] .g-jade-lamp-glass {
+  fill: var(--g-jade-find);
+  opacity: 0.9;
+}
+
+[data-game='jade'] .g-jade-lamp {
+  transform-box: view-box;
+  transform-origin: 500px 62px;
+}
+
+/* The saw's jolt sets the lamp swinging */
+[data-game='jade'] .g-jade-lamp.is-swinging {
+  animation: g-jade-swing 900ms ease-in-out;
+}
+
+/* Crystal veins: dull grey quartz, lit one after another in the find's colour */
+[data-game='jade'] .g-jade-crystal {
+  fill: #2b2f37;
+  transition: fill 250ms ease;
+}
+
+[data-game='jade'] .g-jade-crystal-face {
+  fill: #363b44;
+  transition: fill 250ms ease;
+}
+
+[data-game='jade'] .g-jade-vein-halo {
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+[data-game='jade'] .g-jade-vein.is-lit .g-jade-crystal {
+  fill: var(--g-jade-find);
+  transition: fill 420ms ease var(--d);
+}
+
+[data-game='jade'] .g-jade-vein.is-lit .g-jade-crystal-face {
+  fill: color-mix(in oklab, var(--g-jade-find) 45%, white);
+  transition: fill 420ms ease var(--d);
+}
+
+[data-game='jade'] .g-jade-vein.is-lit .g-jade-vein-halo {
+  opacity: 0.85;
+  transition: opacity 600ms ease var(--d);
+}
+
+[data-game='jade'] .g-jade-vein.is-lit .g-jade-vein-crystals {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: g-jade-vein-pop 600ms cubic-bezier(0.3, 1.5, 0.5, 1) var(--d) both;
+}
+
+/* The whole cave takes on the find's colour, more for rarer gems */
+[data-game='jade'] .g-jade-tint {
+  position: absolute;
+  inset: calc(-1 * var(--g-jade-head)) 0 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 75% 65% at 50% 72%,
+    color-mix(in oklab, var(--g-jade-find) 45%, transparent),
+    transparent 72%
+  );
+  opacity: calc(var(--g-jade-tint) * 0.9);
+  mix-blend-mode: screen;
+  transition: opacity 600ms ease;
+}
+
+/* Dust drifting up through the light */
+[data-game='jade'] .g-jade-motes {
+  position: absolute;
+  inset: calc(-1 * var(--g-jade-head)) 0 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+[data-game='jade'] .g-jade-motes span {
+  position: absolute;
+  bottom: -8px;
+  border-radius: 9999px;
+  background: var(--g-jade-find);
+  box-shadow: 0 0 6px var(--g-jade-find);
+  opacity: 0;
+  animation: g-jade-mote linear infinite;
+  --g-jade-mote-o: 0.35;
+}
+
+[data-game='jade'] .g-jade-scene.is-lit .g-jade-motes span {
+  --g-jade-mote-o: 0.9;
+}
+
+/* ---- The bench: rays and the stones on the belt ---- */
+
+[data-game='jade'] .g-jade-bench {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  bottom: -80px;
+}
+
+[data-game='jade'] .g-jade-stone-wrap {
+  position: relative;
+}
+
+/* A batch's stones, smaller than a lone stone so a few fit along the belt */
+[data-game='jade'] .g-jade-batch .g-jade-stone-wrap {
+  zoom: 0.6;
+}
+
+/* Light rays behind a Topaz, stronger and wider behind Jade */
+[data-game='jade'] .g-jade-rays {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  width: 460px;
+  height: 460px;
+  border-radius: 9999px;
+  background: repeating-conic-gradient(
+    from 0deg,
+    color-mix(in oklab, var(--g-jade-find) 55%, transparent) 0deg 5deg,
+    transparent 5deg 18deg
+  );
+  mask: radial-gradient(circle, black 12%, transparent 68%);
+  pointer-events: none;
+  /* Centred with `translate`, which applies after the spin's `rotate`, so the rays turn in place */
+  translate: -50% -50%;
+  --g-jade-rays-o: 0.5;
+  animation:
+    g-jade-rays-in 600ms ease-out both,
+    g-jade-rays-spin 16s linear infinite;
+}
+
+[data-game='jade'] .g-jade-scene.is-jackpot .g-jade-rays {
+  width: 620px;
+  height: 620px;
+  --g-jade-rays-o: 1;
+}
+
+/* ---- The stone (JadeStone) ---- */
+
+/*
+ * Cutting: the rock shudders while a laser slashes across it, bottom left to
+ * top right, with a thinner echo just behind. Once cut the beam burns out
+ * toward its far end.
+ */
+[data-game='jade'] .g-jade-vibrating {
+  animation: g-jade-shake 90ms linear infinite;
+}
+
+[data-game='jade'] .g-jade-laser {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 230%;
+  translate: -50% -50%;
+  rotate: -34deg;
+  scale: 1 0.75;
+  animation: g-jade-laser-in 200ms ease-in both;
+}
+
+[data-game='jade'] .g-jade-laser.is-echo {
+  width: 190%;
+  translate: -46% calc(-50% + 18px);
+  scale: 1 0.35;
+  animation-delay: 60ms;
+}
+
+[data-game='jade'] .g-jade-laser.is-out {
+  animation: g-jade-laser-out 280ms ease-out both;
+}
+
+/*
+ * Cut: the top of the stone is knocked off to the right, the cut face flashes
+ * white and fades to the find, sparks, chips and glitter fly, and dust drifts
+ * off. Then the crystal catches the light, a star twinkles on it and the
+ * payout pops up. Every effect is hidden at rest, so without these rules (the
+ * thumbnail) the stone simply shows its cut half.
+ */
+[data-game='jade'] .g-jade-cap {
+  transform-origin: 20% 100%;
+  animation: g-jade-cap-off 460ms cubic-bezier(0.2, 0.6, 0.35, 1) both;
+}
+
+[data-game='jade'] .g-jade-flash {
+  background: #fff;
+  animation: g-jade-flash 1000ms ease-out both;
+}
+
+[data-game='jade'] .g-jade-spark {
+  width: 9px;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 2px;
+  background: var(--g-jade-spark, #ffad42);
+  box-shadow: 0 0 6px var(--g-jade-spark, #ffad42);
+  transform-origin: 0 50%;
+  animation: g-jade-spark 520ms ease-out both;
+}
+
+[data-game='jade'] .g-jade-glitter {
+  width: 3px;
+  height: 3px;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--g-jade-spark, #ffad42) 70%, white);
+  box-shadow: 0 0 4px var(--g-jade-spark, #ffad42);
+  animation: g-jade-glitter 1100ms ease-in both;
+}
+
+[data-game='jade'] .g-jade-chip {
+  animation: g-jade-chip 800ms cubic-bezier(0.25, 0.7, 0.4, 1) both;
+}
+
+[data-game='jade'] .g-jade-smoke {
+  animation: g-jade-smoke 1400ms ease-out both;
+}
+
+[data-game='jade'] .g-jade-shine::after {
+  content: '';
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  width: 22%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 255 255 / 0.65),
+    transparent
+  );
+  transform: translateX(-150%) skewX(-18deg);
+  animation: g-jade-shine 900ms ease-in-out 650ms both;
+}
+
+[data-game='jade'] .g-jade-star {
+  animation: g-jade-twinkle 2400ms ease-in-out 800ms infinite both;
+}
+
+[data-game='jade'] .g-jade-badge {
+  animation: g-jade-badge-pop 420ms cubic-bezier(0.2, 1.4, 0.4, 1) 400ms both;
+}
+
+[data-game='jade'] .g-jade-glow {
+  animation: g-jade-glow-in 600ms ease-out both;
+}
+
+/* ---- Payouts, on the belt below the stone ---- */
+
+[data-game='jade'] .g-jade-odds {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  list-style: none;
+  border: 1px solid rgb(255 255 255 / 0.07);
+  border-radius: 10px;
+  background: #42494a;
+  backdrop-filter: blur(6px);
+  right: 20px;
+  top:30%;
+}
+
+[data-game='jade'] .g-jade-odd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px; 
+  color: var(--g-fg);
+  font-size: var(--g-text-xs);
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 300ms ease;
+}
+
+/* The find's cut half, small, glowing faintly in its colour */
+[data-game='jade'] .g-jade-odd-icon {
+  width: 22px;
+  height: 16px;
+  object-fit: contain;
+  filter: drop-shadow(
+    0 0 4px color-mix(in oklab, var(--g-jade-odd) 60%, transparent)
+  );
+}
+
+[data-game='jade'] .g-jade-odd.is-hit {
+  background: color-mix(in oklab, var(--g-jade-odd) 28%, transparent);
+  animation: g-jade-odd-hit 700ms ease-out;
+}
+
+/* ---- A batch's tally: centred on the belt's rim ---- */
+
+[data-game='jade'] .g-jade-tally {
+  position: absolute;
+  bottom: var(--g-jade-belt-h);
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid rgb(255 255 255 / 0.07);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  background: #2b3133;
+  color: var(--g-fg);
+  font-size: var(--g-text-sm);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  translate: -50% 0;
+}
+
+[data-game='jade'] .g-jade-tally-won,
+[data-game='jade'] .g-jade-tally-gem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 6px;
+  border-radius: 7px;
+  background: #1d2123;
+}
+
+/* The winnings, set off from the counts by a rule */
+[data-game='jade'] .g-jade-tally-won {
+  min-width: 76px;
+  margin-right: 5px;
+}
+
+[data-game='jade'] .g-jade-tally-won::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: -7px;
+  bottom: 4px;
+  width: 1px;
+  background: rgb(255 255 255 / 0.1);
+}
+
+[data-game='jade'] .g-jade-tally-coin {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #f26b1d;
+  color: #fff;
+  font-size: 12px;
+}
+
+[data-game='jade'] .g-jade-tally-icon {
+  width: 18px;
+  height: 14px;
+  object-fit: contain;
+}
+
+/* The latest find's multiplier, popping up over its count */
+[data-game='jade'] .g-jade-tally-pop {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  margin-bottom: 6px;
+  color: var(--g-success);
+  font-weight: 800;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+  translate: -50% 0;
+  animation: g-jade-tally-pop 1000ms ease-out both;
+}
+
+[data-game='jade'] .g-jade-tally-pop.is-empty {
+  color: var(--g-muted);
+}
+
+/* ---- Next: bottom right, on the belt ---- */
+
+[data-game='jade'] .g-jade-next {
+  position: absolute;
+  right: 20px;
+  bottom: calc(var(--g-jade-belt-h) / 2);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 10px 8px 14px;
+  border: 1px solid rgb(255 255 255 / 0.07);
+  border-radius: 10px;
+  background: #42494a;
+  color: var(--g-fg);
+  font-size: var(--g-text-sm);
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  translate: 0 50%;
+  transition: background-color 200ms ease;
+}
+
+[data-game='jade'] .g-jade-next:hover {
+  background: #4f5758;
+}
+
+[data-game='jade'] .g-jade-next:focus-visible {
+  outline: 2px solid var(--g-accent);
+  outline-offset: 2px;
+}
+
+/* ---- Keyframes ---- */
+
+@keyframes g-jade-swing {
+  20% {
+    transform: rotate(4deg);
+  }
+  50% {
+    transform: rotate(-3deg);
+  }
+  75% {
+    transform: rotate(1.5deg);
+  }
+}
+
+@keyframes g-jade-vein-pop {
+  0% {
+    transform: scale(0.82);
+  }
+  60% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes g-jade-mote {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  12% {
+    opacity: var(--g-jade-mote-o);
+  }
+  85% {
+    opacity: var(--g-jade-mote-o);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(26px, -520px);
+  }
+}
+
+@keyframes g-jade-rays-in {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+  to {
+    opacity: var(--g-jade-rays-o);
+    scale: 1;
+  }
+}
+
+@keyframes g-jade-rays-spin {
+  from {
+    rotate: 0deg;
+  }
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes g-jade-laser-in {
+  from {
+    opacity: 1;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes g-jade-laser-out {
+  from {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    opacity: 0;
+    clip-path: inset(0 0 0 70%);
+  }
+}
+
+@keyframes g-jade-shake {
+  25% {
+    transform: translate(-1.5px, 0.5px);
+  }
+  75% {
+    transform: translate(1.5px, -0.5px);
+  }
+}
+
+@keyframes g-jade-cap-off {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(70%, -12%) rotate(14deg);
+  }
+}
+
+@keyframes g-jade-flash {
+  from {
+    opacity: 0.95;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes g-jade-spark {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(0) scaleX(1.4);
+  }
+  8% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(var(--r)) scaleX(0.3);
+  }
+}
+
+@keyframes g-jade-glitter {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), 70px);
+  }
+}
+
+/* Out along the throw, then dropping: an arc of sorts */
+@keyframes g-jade-chip {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  55% {
+    opacity: 1;
+    transform: translate(var(--dx), var(--dy)) rotate(calc(var(--spin) * 0.6));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--dx) * 1.3), calc(var(--dy) + 80px))
+      rotate(var(--spin));
+  }
+}
+
+@keyframes g-jade-smoke {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.5);
+  }
+  15% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(1.7);
+  }
+}
+
+@keyframes g-jade-shine {
+  from {
+    transform: translateX(-150%) skewX(-18deg);
+  }
+  to {
+    transform: translateX(560%) skewX(-18deg);
+  }
+}
+
+@keyframes g-jade-twinkle {
+  0%,
+  30%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+  15% {
+    opacity: 1;
+    transform: scale(1.1) rotate(45deg);
+  }
+}
+
+@keyframes g-jade-badge-pop {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+  60% {
+    scale: 1.12;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes g-jade-glow-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes g-jade-tally-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.7);
+  }
+  20% {
+    opacity: 1;
+    transform: none;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes g-jade-odd-hit {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-game='jade'] .g-jade-motes span,
+  [data-game='jade'] .g-jade-lamp.is-swinging,
+  [data-game='jade'] .g-jade-vibrating,
+  [data-game='jade'] .g-jade-star,
+  [data-game='jade'] .g-jade-shine::after,
+  [data-game='jade'] .g-jade-tally-pop {
+    animation: none;
+  }
+  [data-game='jade'] .g-jade-rays {
+    animation: g-jade-rays-in 1ms both;
+  }
+  /* One-shot effects jump to their end: hidden debris, the cut half shown */
+  [data-game='jade'] .g-jade-vein.is-lit .g-jade-vein-crystals,
+  [data-game='jade'] .g-jade-laser,
+  [data-game='jade'] .g-jade-cap,
+  [data-game='jade'] .g-jade-flash,
+  [data-game='jade'] .g-jade-spark,
+  [data-game='jade'] .g-jade-glitter,
+  [data-game='jade'] .g-jade-chip,
+  [data-game='jade'] .g-jade-smoke,
+  [data-game='jade'] .g-jade-badge {
+    animation-duration: 1ms;
+  }
+}
+
+@container game (width < 592px) {
+  [data-game='jade'] .g-jade-stage {
+    min-height: 470px;
+  }
+  [data-game='jade'] .g-jade-scene {
+    --g-jade-belt-h: 112px;
+  }
+  [data-game='jade'] .g-jade-scene.is-batch {
+    --g-jade-belt-h: 150px;
+    --g-jade-lane-front: -56px;
+    --g-jade-lane-back: -8px;
+  }
+  [data-game='jade'] .g-jade-tally {
+    gap: 3px;
+    padding: 4px;
+    font-size: var(--g-text-xs);
+  }
+  [data-game='jade'] .g-jade-tally-won,
+  [data-game='jade'] .g-jade-tally-gem {
+    gap: 4px;
+    padding: 4px 7px 4px 4px;
+  }
+  [data-game='jade'] .g-jade-tally-won {
+    min-width: 0;
+  }
+  [data-game='jade'] .g-jade-tally-coin {
+    width: 16px;
+    height: 16px;
+    font-size: 10px;
+  }
+  [data-game='jade'] .g-jade-odds {
+    bottom: 22px;
+  }
+  [data-game='jade'] .g-jade-odd {
+    gap: 4px;
+    padding: 3px 7px;
+  }
+  /* The stone is drawn 280-320px wide: scale it (and its layout box) to fit phones */
+  [data-game='jade'] .g-jade-stone-wrap {
+    zoom: 0.78;
+  }
+  [data-game='jade'] .g-jade-batch .g-jade-stone-wrap {
+    zoom: 0.45;
+  }
+  [data-game='jade'] .g-jade-rays {
+    width: 340px;
+    height: 340px;
+  }
+}

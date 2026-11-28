@@ -1,0 +1,825 @@
+/*
+ * Sic Bo: the stage's materials. Colors are --g-* tokens or mixes of them;
+ * shadows and gloss go through the depth dials, which the stage turns on for
+ * itself (the platform's flat default has them at 0).
+ */
+.sb-stage {
+  --g-shadow: 1;
+  --g-gloss: 1;
+  --g-light: 1;
+  --g-deco-display: block;
+  --sb-small: var(--g-sicbo-small, #22c55e);
+  --sb-big: var(--g-sicbo-big, #f0284a);
+  --sb-triple: var(--g-gold);
+  background:
+    var(--g-tex-stage, none),
+    radial-gradient(90% 55% at 50% -8%, color-mix(in oklab, var(--g-accent) 16%, transparent), transparent 70%),
+    var(--g-stage);
+}
+
+/* ---- a die face --------------------------------------------------------- */
+.sb-die {
+  display: block;
+  overflow: visible;
+}
+
+.sb-die-body {
+  stroke-width: 0.6;
+}
+
+.sb-die.is-board .sb-die-body {
+  fill: color-mix(in oklab, var(--g-fg) 34%, var(--g-surface-2));
+  stroke: oklch(0 0 0 / 0.25);
+}
+
+.sb-die.is-board .sb-pip {
+  fill: color-mix(in oklab, var(--g-bg) 88%, black);
+}
+
+.sb-die.is-ivory .sb-die-body {
+  fill: var(--g-die, oklch(0.96 0.01 85));
+  stroke: oklch(0 0 0 / 0.18);
+}
+
+.sb-die.is-ivory .sb-pip {
+  fill: oklch(0.22 0.01 260);
+}
+
+.sb-die .sb-pip.is-red {
+  fill: var(--g-sicbo-pip-red, #e5243b);
+}
+
+/* ---- the header: recent totals and the roll list ------------------------- */
+.sb-recent {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: calc(var(--g-radius) * 0.7);
+  font-size: var(--g-text-xs);
+  line-height: 1;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: oklch(0.99 0 0);
+  background: var(--g-surface-3);
+  animation: sb-pop 0.3s ease-out;
+}
+
+.sb-recent.is-small {
+  background: color-mix(in oklab, var(--sb-small) 85%, black);
+}
+
+.sb-recent.is-big {
+  background: color-mix(in oklab, var(--sb-big) 88%, black);
+}
+
+.sb-recent.is-triple {
+  color: var(--g-gold-fg);
+  background: var(--sb-triple);
+}
+
+@container game (width >= 592px) {
+  .sb-recent {
+    min-width: 34px;
+    height: 30px;
+    font-size: var(--g-text-sm);
+  }
+}
+
+@keyframes sb-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+.sb-split {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 4px;
+  border-radius: calc(var(--g-radius) * 0.6);
+  font-size: var(--g-text-2xs);
+  line-height: 1.1;
+  font-weight: 600;
+  color: var(--g-muted);
+  background: var(--g-surface-2);
+  box-shadow: inset 0 -2px 0 var(--tone, var(--g-border));
+}
+
+.sb-split.is-small {
+  --tone: var(--sb-small);
+}
+
+.sb-split.is-big {
+  --tone: var(--sb-big);
+}
+
+.sb-split.is-triple {
+  --tone: var(--sb-triple);
+}
+
+/* ---- groups on the board ------------------------------------------------ */
+.sb-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 5px 5px;
+  border-radius: var(--g-radius);
+  background: color-mix(in oklab, var(--g-bg) 42%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--g-fg) 6%, transparent);
+}
+
+.sb-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  height: 28px;
+  padding: 0 2px;
+  font-size: var(--g-text-2xs);
+  line-height: 1;
+  font-weight: 600;
+  white-space: nowrap;
+  color: color-mix(in oklab, var(--g-fg) 72%, transparent);
+}
+
+.sb-pays {
+  flex-shrink: 0;
+  padding: 3px 5px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--g-gold);
+  background: color-mix(in oklab, var(--g-gold) 14%, transparent);
+}
+
+/* ---- a spot ------------------------------------------------------------- */
+.sb-spot {
+  position: relative;
+  min-width: 0;
+  transition: opacity 0.25s ease;
+}
+
+.sb-spot.is-lost {
+  opacity: 0.32;
+}
+
+.sb-cell {
+  --c1: var(--g-accent);
+  --glow: 10%;
+  --lift: 0 2px 0 oklch(0 0 0 / calc(0.4 * var(--g-shadow))), 0 5px 9px -3px oklch(0 0 0 / calc(0.45 * var(--g-shadow)));
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  /* Quick taps add to the stake; left to itself a phone would read two of them as a zoom. */
+  touch-action: manipulation;
+  border-radius: calc(var(--g-radius) * 0.85);
+  color: var(--g-fg);
+  background:
+    radial-gradient(90% 70% at 50% 30%, color-mix(in oklab, var(--c1) var(--glow), transparent), transparent 80%),
+    linear-gradient(180deg, color-mix(in oklab, var(--g-surface-2) 92%, var(--g-fg)), color-mix(in oklab, var(--g-surface-2) 62%, var(--g-bg)));
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / calc(0.1 * var(--g-light))),
+    var(--lift);
+  transition:
+    transform 0.13s ease,
+    box-shadow 0.2s ease;
+}
+
+.sb-cell svg {
+  transition: transform 0.16s ease;
+}
+
+.sb-cell:not([aria-disabled='true']):hover {
+  --glow: 32%;
+  transform: translateY(-1px);
+}
+
+.sb-cell:not([aria-disabled='true']):hover svg {
+  transform: scale(1.08);
+}
+
+.sb-cell:not([aria-disabled='true']):active {
+  --lift: 0 0 0 oklch(0 0 0 / 0);
+  transform: translateY(2px);
+}
+
+.sb-cell[aria-disabled='true'] {
+  cursor: default;
+}
+
+.sb-cell.is-staked {
+  --glow: 24%;
+  box-shadow:
+    inset 0 0 0 2px var(--g-accent),
+    0 0 14px -3px var(--g-accent),
+    var(--lift);
+}
+
+.sb-cell.is-paying {
+  --c1: var(--g-success);
+  --glow: 26%;
+  box-shadow:
+    inset 0 0 0 2px var(--g-success),
+    0 0 18px -4px var(--g-success);
+}
+
+/* The pulse, as opacity on its own layer: animating the box-shadow would repaint every frame. */
+.sb-cell.is-paying::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 18px color-mix(in oklab, var(--g-success) 75%, transparent);
+  pointer-events: none;
+  animation: sb-paying 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes sb-paying {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.sb-total {
+  font-family: var(--g-font-heading);
+  font-size: var(--g-text-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sb-total-pays {
+  font-size: calc(var(--g-text-2xs) * 0.92);
+  font-weight: 600;
+  color: var(--g-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@container game (width >= 720px) {
+  .sb-total {
+    font-size: var(--g-text-base);
+  }
+}
+
+/* The chip takes the place of the payout line on a spot the player has staked. */
+.sb-spot:has(> .sb-chip-button) :is(.sb-total-pays, .sb-main-pays) {
+  visibility: hidden;
+}
+
+/* ---- the five main bets along the bottom -------------------------------- */
+.sb-main {
+  color: oklch(0.99 0 0);
+}
+
+.sb-main.is-strong {
+  background:
+    radial-gradient(90% 80% at 50% 0%, oklch(1 0 0 / calc(0.22 * var(--g-gloss))), transparent 70%),
+    linear-gradient(180deg, color-mix(in oklab, var(--c1) 92%, white), var(--c1) 55%, color-mix(in oklab, var(--c1) 78%, black));
+}
+
+.sb-main.is-soft {
+  background:
+    radial-gradient(90% 80% at 50% 0%, oklch(1 0 0 / calc(0.12 * var(--g-gloss))), transparent 70%),
+    linear-gradient(180deg, color-mix(in oklab, var(--c1) 62%, var(--g-surface-2)), color-mix(in oklab, var(--c1) 46%, var(--g-bg)));
+}
+
+.sb-main.is-neutral {
+  color: var(--g-fg);
+}
+
+.sb-main:not([aria-disabled='true']):hover {
+  filter: brightness(1.08);
+}
+
+.sb-main.is-staked {
+  box-shadow:
+    inset 0 0 0 2px oklch(1 0 0 / 0.9),
+    0 0 16px -3px color-mix(in oklab, var(--c1) 80%, white),
+    var(--lift);
+}
+
+.sb-main-label {
+  font-family: var(--g-font-heading);
+  font-size: var(--g-text-xs);
+  font-weight: 700;
+  text-align: center;
+  text-shadow: 0 1px 2px oklch(0 0 0 / calc(0.35 * var(--g-shadow)));
+}
+
+.sb-main-pays {
+  font-size: var(--g-text-2xs);
+  font-weight: 600;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+
+@container game (width >= 592px) {
+  .sb-main-label {
+    font-size: var(--g-text-sm);
+  }
+}
+
+/* ---- what the other players have on a spot, on its top edge -------------- */
+.sb-pool {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: calc(100% + 6px);
+  height: 15px;
+  padding: 0 4px;
+  overflow: hidden;
+  translate: -50% -55%;
+  border-radius: 999px;
+  font-size: calc(var(--g-text-2xs) * 0.82);
+  line-height: 1;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--g-fg);
+  background: color-mix(in oklab, var(--g-bg) 82%, var(--g-fg));
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--g-fg) 14%, transparent),
+    0 2px 4px oklch(0 0 0 / calc(0.45 * var(--g-shadow)));
+  pointer-events: none;
+}
+
+/* ---- the player's own stake on a spot, as a button ----------------------- */
+.sb-chip-button {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  z-index: 1;
+  translate: -50% 0;
+  max-width: calc(100% - 4px);
+  border-radius: 999px;
+  touch-action: manipulation;
+  transition: scale 0.12s ease;
+}
+
+/* Easier to hit than the chip itself, but stopping short of the spot's middle: repeated clicks there keep adding. */
+.sb-chip-button::before {
+  content: '';
+  position: absolute;
+  inset: -2px -7px -3px;
+}
+
+.sb-chip-button:not([aria-disabled='true']):hover {
+  scale: 1.12;
+}
+
+.sb-chip-button:not([aria-disabled='true']):active {
+  scale: 0.92;
+}
+
+.sb-chip-button[aria-disabled='true'] {
+  cursor: default;
+}
+
+/* A chip: round for a short amount, a pill for a long one. */
+.sb-chip {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  max-width: 100%;
+  height: 18px;
+  padding: 0 4px;
+  overflow: hidden;
+  border: 1.5px dashed oklch(1 0 0 / 0.75);
+  border-radius: 999px;
+  font-size: calc(var(--g-text-2xs) * 0.84);
+  line-height: 1;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--g-primary-fg);
+  background: radial-gradient(circle at 50% 28%, color-mix(in oklab, var(--g-accent) 68%, white), var(--g-accent) 62%, color-mix(in oklab, var(--g-accent) 72%, black));
+  box-shadow: 0 2px 4px oklch(0 0 0 / calc(0.55 * var(--g-shadow)));
+}
+
+.sb-chip.is-paying {
+  border-color: oklch(0 0 0 / 0.35);
+  color: var(--g-success-fg);
+  background: radial-gradient(circle at 50% 28%, color-mix(in oklab, var(--g-success) 70%, white), var(--g-success) 65%);
+}
+
+/* ---- the shaker ---------------------------------------------------------- */
+.sb-shaker-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 0 2px;
+}
+
+/* Drawn on a 240 × 224 grid (see SicBoShaker.tsx); the layers stack inside it. */
+.sb-shaker {
+  --sb-gold: var(--g-gold);
+  --sb-felt: var(--g-sicbo-felt, #6b1730);
+  position: relative;
+  width: min(100%, 250px);
+  aspect-ratio: 240 / 224;
+}
+
+.sb-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The scene's metals and felt, from the gold and felt tokens. */
+.sb-stop-gold-hi {
+  stop-color: color-mix(in oklab, var(--sb-gold) 55%, white);
+}
+
+.sb-stop-gold {
+  stop-color: color-mix(in oklab, var(--sb-gold) 88%, black);
+}
+
+.sb-stop-gold-lo {
+  stop-color: color-mix(in oklab, var(--sb-gold) 38%, black);
+}
+
+.sb-fill-gold-lo {
+  fill: color-mix(in oklab, var(--sb-gold) 45%, black);
+}
+
+.sb-stop-felt-hi {
+  stop-color: color-mix(in oklab, var(--sb-felt) 82%, white);
+}
+
+.sb-stop-felt {
+  stop-color: var(--sb-felt);
+}
+
+.sb-stop-felt-lo {
+  stop-color: color-mix(in oklab, var(--sb-felt) 55%, black);
+}
+
+.sb-felt-ring {
+  stroke: color-mix(in oklab, var(--sb-gold) 45%, transparent);
+}
+
+/* The light under the shaker: it breathes while the dice fly, then takes the result's color. */
+.sb-glow {
+  position: absolute;
+  top: 60%;
+  left: 50%;
+  width: 135%;
+  aspect-ratio: 1.7;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--sb-tone, var(--g-accent)) 40%, transparent), color-mix(in oklab, var(--sb-tone, var(--g-accent)) 12%, transparent) 60%, transparent);
+  opacity: 0.75;
+  pointer-events: none;
+  transition:
+    opacity 0.4s ease,
+    background 0.4s ease;
+}
+
+.is-rolling .sb-glow {
+  animation: sb-glow 0.45s ease-in-out infinite alternate;
+}
+
+.is-open.is-small {
+  --sb-tone: var(--sb-small);
+}
+
+.is-open.is-big {
+  --sb-tone: var(--sb-big);
+}
+
+.is-open.is-triple {
+  --sb-tone: var(--sb-triple);
+}
+
+/* With a bet in the round, the player's result wins over the roll's color. */
+.is-open.is-won {
+  --sb-tone: var(--g-success);
+}
+
+.is-open.is-lost {
+  --sb-tone: var(--g-danger);
+}
+
+.is-open .sb-glow {
+  opacity: 1;
+}
+
+@keyframes sb-glow {
+  from {
+    opacity: 0.55;
+    scale: 0.94;
+  }
+  to {
+    opacity: 1;
+    scale: 1.04;
+  }
+}
+
+/* The shadow on the table: it stays down while the shaker lifts, so it shrinks under it. */
+.sb-floor {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 4%;
+  height: 16%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, oklch(0 0 0 / calc(0.75 * var(--g-shadow))), transparent);
+  filter: blur(4px);
+  transition:
+    transform 0.25s ease,
+    opacity 0.25s ease;
+}
+
+.is-rolling .sb-floor {
+  transform: scale(0.88);
+  opacity: 0.7;
+}
+
+/* Shaken as one piece, from its foot. */
+.sb-rig {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 82%;
+}
+
+.sb-dice {
+  position: absolute;
+  inset: 0;
+}
+
+/* The ring of light on the felt as the dome lifts, in the result's color. */
+.sb-reveal {
+  position: absolute;
+  top: 64%;
+  left: 12%;
+  width: 76%;
+  height: 24%;
+  border: 2px solid color-mix(in oklab, var(--sb-tone, var(--g-gold)) 75%, white);
+  border-radius: 50%;
+  box-shadow:
+    0 0 18px color-mix(in oklab, var(--sb-tone, var(--g-gold)) 70%, transparent),
+    inset 0 0 14px color-mix(in oklab, var(--sb-tone, var(--g-gold)) 55%, transparent);
+  pointer-events: none;
+}
+
+/* A die on the felt, centered on its resting spot. */
+.sb-cube-slot {
+  position: absolute;
+  translate: -50% -50%;
+}
+
+/* After landing, the dice glow in the result's color. */
+.sb-cube-slot .g-die-scene {
+  transition: filter 0.4s ease;
+}
+
+.is-open .sb-cube-slot .g-die-scene {
+  filter: drop-shadow(0 0 7px color-mix(in oklab, var(--sb-tone, var(--g-accent)) 85%, transparent));
+}
+
+.sb-cube-shadow {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin: -16% 0 0 -57.5%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, oklch(0 0 0 / calc(0.7 * var(--g-shadow))), transparent);
+  filter: blur(2px);
+  pointer-events: none;
+}
+
+.sb-cube-pip {
+  fill: oklch(0.2 0.01 260);
+}
+
+.sb-cube-pip.is-red {
+  fill: var(--g-sicbo-pip-red, #e5243b);
+}
+
+/* The dome: it lifts from its foot, and sits above the dice. */
+.sb-dome {
+  position: absolute;
+  inset: 0;
+  z-index: 200;
+  transform-origin: 50% 74%;
+  pointer-events: none;
+}
+
+/* A sheen sweeps across the glass now and then while the board is open. */
+.sb-sheen {
+  animation: sb-sheen 6s ease-in-out infinite;
+}
+
+.is-rolling .sb-sheen,
+.is-open .sb-sheen {
+  animation: none;
+  opacity: 0;
+}
+
+@keyframes sb-sheen {
+  0%,
+  55% {
+    transform: translateX(0) skewX(-16deg);
+  }
+  100% {
+    transform: translateX(360px) skewX(-16deg);
+  }
+}
+
+.sb-shaker-label {
+  display: grid;
+  place-items: center;
+  height: 28px;
+}
+
+.sb-roll-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-family: var(--g-font-heading);
+  font-size: var(--g-text-sm);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: oklch(0.99 0 0);
+  background: var(--g-surface-3);
+  box-shadow: 0 6px 14px -4px oklch(0 0 0 / calc(0.6 * var(--g-shadow)));
+}
+
+.sb-roll-pill.is-small {
+  background: color-mix(in oklab, var(--sb-small) 85%, black);
+}
+
+.sb-roll-pill.is-big {
+  background: color-mix(in oklab, var(--sb-big) 88%, black);
+}
+
+.sb-roll-pill.is-triple {
+  color: var(--g-gold-fg);
+  background: var(--sb-triple);
+}
+
+.sb-call {
+  font-size: var(--g-text-2xs);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--g-danger);
+}
+
+.sb-call.is-open {
+  color: var(--g-muted);
+}
+
+/* The player's own result, over the dome for a moment. */
+.sb-popup {
+  position: absolute;
+  z-index: 3;
+  top: 6%;
+  left: 50%;
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.sb-popup .sb-tally {
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 18px 7px;
+  border-width: 2px;
+  border-radius: var(--g-radius-lg);
+  background: color-mix(in oklab, var(--g-surface) 94%, var(--tone));
+  box-shadow:
+    0 12px 28px oklch(0 0 0 / calc(0.5 * var(--g-shadow))),
+    0 0 30px -8px var(--tone);
+}
+
+.sb-popup .sb-tally-value {
+  font-size: var(--g-text-xl);
+}
+
+/* ---- what the round paid ------------------------------------------------- */
+.sb-tally {
+  --tone: var(--g-border);
+  --tone-fg: color-mix(in oklab, var(--g-fg) 82%, transparent);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 12px;
+  border: 1.5px solid var(--tone);
+  border-radius: 999px;
+  white-space: nowrap;
+  color: var(--tone-fg);
+  background: color-mix(in oklab, var(--g-surface) 92%, var(--tone));
+}
+
+.sb-tally.is-win {
+  --tone: color-mix(in oklab, var(--g-success) 70%, transparent);
+  --tone-fg: var(--g-success);
+}
+
+.sb-tally.is-loss {
+  --tone: color-mix(in oklab, var(--g-danger) 60%, transparent);
+  --tone-fg: var(--g-danger);
+}
+
+.sb-tally-label {
+  font-size: var(--g-text-2xs);
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.sb-tally-value {
+  font-family: var(--g-font-heading);
+  font-size: var(--g-text-sm);
+  line-height: 1.2;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- the countdown under the board -------------------------------------- */
+.sb-time {
+  font-family: var(--g-font-heading);
+  font-size: var(--g-text-xl);
+  line-height: 1;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--g-fg);
+  transition: color 0.2s ease;
+}
+
+.sb-live {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--g-success);
+  animation: sb-live 1.4s ease-out infinite;
+}
+
+.sb-timer {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--g-fg) 8%, transparent);
+}
+
+.sb-timer > div {
+  height: 100%;
+  border-radius: inherit;
+  transform-origin: left;
+  background: linear-gradient(90deg, var(--g-accent), var(--g-violet));
+}
+
+.is-urgent .sb-time {
+  color: var(--g-danger);
+}
+
+.is-urgent .sb-live {
+  background: var(--g-danger);
+}
+
+.is-urgent .sb-timer > div {
+  background: linear-gradient(90deg, var(--g-danger), var(--g-gold));
+}
+
+@keyframes sb-live {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--g-success) 60%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-cell.is-paying::after,
+  .sb-live,
+  .sb-recent,
+  .sb-sheen,
+  .is-rolling .sb-glow {
+    animation: none;
+  }
+
+  .sb-floor {
+    transition: none;
+  }
+}
