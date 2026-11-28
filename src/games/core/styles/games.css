@@ -19,9 +19,9 @@
   --g-muted: var(--muted-foreground, oklch(0.67 0 0));
 
   --g-primary: var(--primary, oklch(0.66 0.2 42));
-  --g-primary-hover: var(--primary-hover, oklch(0.48 0.28 293));
+  --g-primary-hover: var(--primary-hover, oklch(0.6 0.2 40));
   --g-primary-fg: oklch(0.985 0 0);
-  --g-violet: var(--violet-light, oklch(0.78 0.17 295));
+  --g-violet: var(--violet-light, oklch(0.82 0.15 65));
   --g-success: var(--success, oklch(0.83 0.18 151));
   --g-success-fg: oklch(0.145 0 0);
   --g-gold: var(--gold, oklch(0.84 0.16 86));

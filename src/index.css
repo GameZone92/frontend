@@ -193,6 +193,8 @@
   --destructive: oklch(0.65 0.23 26);
   --info: oklch(0.73 0.16 237);
   --violet-light: oklch(0.82 0.15 65); /* light amber (name kept for compatibility) */
+  /* games: force the brand primary as every game's accent (see src/games/core/styles/games.css) */
+  --g-accent-override: var(--primary);
   /* Headings get a face with more personality; body copy stays on Averta for reading comfort. */
   --font-heading: 'Clash Display', 'avertastd', 'Nunito Sans', system-ui, Arial, sans-serif;
   /* --font-body: 'avertastd', 'Nunito Sans', system-ui, Arial, sans-serif; */

@@ -113,17 +113,17 @@ export function MoleCharacter({
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
-          {/* Volumetric 3D Gradient for GameZone Violet Body */}
+          {/* Volumetric 3D Gradient for GameZone Orange Body */}
           <linearGradient id="winpeerMoleBody" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#A855F7" />
-            <stop offset="42%" stopColor="#8B5CF6" />
-            <stop offset="100%" stopColor="#6D28D9" />
+            <stop offset="0%" stopColor="#FDBA74" />
+            <stop offset="42%" stopColor="#F97316" />
+            <stop offset="100%" stopColor="#C2410C" />
           </linearGradient>
 
-          {/* Soft Pearlescent Lavender Belly */}
+          {/* Soft Cream Belly */}
           <linearGradient id="winpeerMoleBelly" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#F5F0FF" />
-            <stop offset="100%" stopColor="#DDD6FE" />
+            <stop offset="0%" stopColor="#FFF7ED" />
+            <stop offset="100%" stopColor="#FED7AA" />
           </linearGradient>
 
           {/* Radiant GameZone Neon Green Cheek Blush */}
@@ -133,17 +133,17 @@ export function MoleCharacter({
             <stop offset="100%" stopColor="#10B981" />
           </radialGradient>
 
-          {/* Deep Grape Snout Gradient */}
+          {/* Deep Brown Snout Gradient */}
           <linearGradient id="winpeerMoleSnout" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#351868" />
-            <stop offset="100%" stopColor="#220E45" />
+            <stop offset="0%" stopColor="#431407" />
+            <stop offset="100%" stopColor="#2A0D04" />
           </linearGradient>
         </defs>
 
         {/* Whole mole: breathes (compresses from its bottom) as one piece while idle */}
         <g className="g-moles-breath">
           <g className="g-moles-body">
-            {/* Mole Body: GameZone Brand Electric Violet with volumetric lighting */}
+            {/* Mole Body: GameZone Brand Orange with volumetric lighting */}
             <g transform="translate(200, 250)">
               <path
                 fill="url(#winpeerMoleBody)"
@@ -152,7 +152,7 @@ export function MoleCharacter({
             </g>
           </g>
 
-          {/* Belly: Cute soft lavender underbelly */}
+          {/* Belly: Cute soft cream underbelly */}
           <g className="g-moles-belly">
             <g transform="translate(200, 287.5) scale(1, 0.94)">
               <path
@@ -213,7 +213,7 @@ export function MoleCharacter({
                   fill="#FFFFFF"
                   d="M2.994,6.694 L-2.994,6.694 C-3.893,6.694 -4.621,5.965 -4.621,5.067 L-4.621,-6.694 L4.621,-6.694 L4.621,5.067 C4.621,5.965 3.893,6.694 2.994,6.694z"
                 />
-                <line x1="0" y1="-2" x2="0" y2="6.5" stroke="#351868" strokeWidth="0.75" opacity="0.35" />
+                <line x1="0" y1="-2" x2="0" y2="6.5" stroke="#431407" strokeWidth="0.75" opacity="0.35" />
               </g>
 
               {/* Cheeks: GameZone Neon Green with radiant depth (#18F396) */}

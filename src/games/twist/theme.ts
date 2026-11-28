@@ -2,7 +2,7 @@ import type { GameTheme } from '../core';
 
 export const TWIST_THEME: GameTheme = {
   '--g-accent': 'var(--g-primary)',
-  '--g-accent-soft': 'rgba(147, 51, 234, 0.15)',
+  '--g-accent-soft': 'color-mix(in oklab, var(--primary) 15%, transparent)',
 };
 
 export const TWIST_COLORS = {
